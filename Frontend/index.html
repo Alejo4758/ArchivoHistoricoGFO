@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Archivo Histórico Digital</title>
+        <script>
+            document.documentElement.classList.add("ah-starting");
+            window.setTimeout(() => document.documentElement.classList.remove("ah-starting"), 3000);
+        </script>
+        <link rel="preload" as="image" href="img/bg-hero.webp" media="not all and (max-width: 480px)" fetchpriority="high">
+        <link rel="preload" as="image" href="img/bg-hero-movil.webp" media="(max-width: 480px)" fetchpriority="high">
+        <link rel="preload" as="font" href="fonts/Montserrat-VariableFont_wght.woff2" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="css/estilos1.0.3.min.css">
+        <link rel="stylesheet" href="css/estilos.css">
+        <link rel="shortcut icon" href="img/logo-1181.svg" type="image/svg+xml">
+    </head>
+    <body>
+        <div id="ahStartup" class="fixed" role="status" aria-label="Cargando el archivo">
+            <img src="img/logo-1181.svg" width="64" height="64" alt="">
+            <span class="ah-startup-ring" aria-hidden="true"></span>
+            <span>Cargando el archivo…</span>
+        </div>
+
+        <header class="site-header bg-beige-100 py-4">
+            <div class="container flex main-between cross-center">
+
+                <a href="index.html" data-go-home
+                    class="flex cross-center text-black"
+                    aria-label="Archivo Histórico Digital - Inicio">
+
+                    <img src="img/logo-1181.svg" alt="" width="52" height="52">
+
+                    <div class="border-l border-1 py-2 pl-3 ml-3">
+                        <span class="text-14 ls--6 montserrat fw-700 text-brown-800">
+                            ARCHIVO
+                            <span class="text-brown">HISTÓRICO</span>
+                            DIGITAL
+                        </span>
+                    </div>
+                </a>
+
+                <button
+                    class="menu-toggle"
+                    type="button"
+                    aria-label="Abrir menú"
+                    aria-expanded="false"
+                    aria-controls="main-navigation">
+
+                    <i data-icon="lucide:menu"
+                        class="icon-24"
+                        aria-hidden="true"></i>
+                </button>
+
+                <nav
+                    id="main-navigation"
+                    class="main-navigation flex gap-5 cross-center text-14 mulish fw-500 text-brown-800"
+                    aria-label="Navegación principal">
+
+                    <a href="index.html" data-go-home class="active">Inicio</a>
+                    <a href="#proyecto">Proyecto</a>
+                    <a href="#fondos">Fondos</a>
+                    <a href="#cronologia">Cronología</a>
+                    <a href="#destacados">Destacados</a>
+                    <a href="#mapa-historico">Mapa</a>
+
+                    <div class="user-area relative">
+
+                        <button type="button"
+                            class="login-button btn text-12 radius-full p-2 text-white bg-transp"
+                            aria-label="Iniciar sesión">
+
+                            <i data-icon="lucide:user-round"
+                                class="text-brown icon-18 login-icon"
+                                aria-hidden="true"></i>
+
+                            <span class="login-label">Iniciar sesión</span>
+                        </button>
+
+                        <div class="user-menu hidden" id="userMenu" role="menu" aria-label="Menú de usuario">
+                            <p class="user-menu-name" id="userMenuName"></p>
+                            <a href="subir-archivo.html" role="menuitem">Cargar un registro</a>
+                            <a href="gestionar.html" role="menuitem" data-solo-admin>Administrar registros</a>
+                            <a href="historial.html" role="menuitem" data-solo-admin>Historial de cambios</a>
+                            <a href="usuarios.html" role="menuitem" data-solo-admin>Usuarios</a>
+                            <button type="button" id="userLogout" role="menuitem">Cerrar sesión</button>
+                        </div>
+
+                    </div>
+
+                </nav>
+
+            </div>
+        </header>
+
+        <main>
+
+            <section class="bg-hero bg-image bg-top py-32 overlay overlay-40" id="inicio">
+
+                <div class="container content text-white">
+
+                    <div class="max-w-lg montserrat">
+
+                        <p class="text-14 fw-300 ls-6 mb-10 text-brown-100" id="institucional">PATRIMONIO DOCUMENTAL DE LA CIUDAD</p>
+
+                        <h1 class="m-0">
+
+                            <span class="block text-36 fw-200 lh--1 ls-1 text-brown-400">
+                                GENERAL
+                            </span>
+
+                            <span class="block text-48 mt-1 fw-800 text-white" id="titulo">
+                                FERNÁNDEZ <span class="text-oro">ORO</span>
+                            </span>
+                        </h1>
+
+                        <img src="img/1-divisor.png" alt="" width="142" class="mt-1">
+
+                        <p class="text-16 lh-2 mt-4 fw-200 mulish text-brown-400" id="subtitulo">
+                            <i>Una memoria viva para las próximas generaciones...</i>
+                        </p>
+                    </div>
+
+                    <!-- BUSCADOR -->
+
+                    <div class="mt-6" id="search">
+
+                        <div class="search-box relative w-100">
+
+                            <form id="archiveSearch" data-type="all" class="relative flex cross-center gap-1 radius-full px-2 py-1 shadow-2" role="search">
+
+                                <div class="search-menu-anchor">
+                                    <button type="button" id="searchAdd" class="btn bg-transp text-001 radius-full p-2 flex icon-40 main-center cross-center" aria-label="Categorías y filtros" aria-expanded="false">
+
+                                        <span data-icon="lucide:plus" class="text-brown icon-23"></span>
+                                    </button>
+
+                                    <div id="searchMenu" class="search-menu hidden absolute z-3 bg-white border border-gray-200 radius-4 shadow-3 p-2">
+
+                                        <button type="button" class="search-option active radius-4"
+                                            data-type="all" aria-pressed="true">
+                                            <span data-icon="lucide:asterisk" class="text-brown"></span>
+                                            <span class="search-option-label">Todo el archivo</span>
+                                            <span class="option-check" data-icon="lucide:check"></span>
+                                        </button>
+
+                                        <button type="button" class="search-option"
+                                            data-type="fotografias" aria-pressed="false">
+                                            <span data-icon="lucide:image" class="text-brown"></span>
+                                            <span class="search-option-label">Fotografías</span>
+                                            <span class="option-check hidden" data-icon="lucide:check"></span>
+                                        </button>
+
+                                        <button type="button" class="search-option"
+                                            data-type="acontecimientos" aria-pressed="false" data-construccion>
+                                            <span data-icon="lucide:calendar-days" class="text-brown"></span>
+                                            <span class="search-option-label">Acontecimientos históricos</span>
+                                            <span class="option-check hidden" data-icon="lucide:check"></span>
+                                        </button>
+
+                                        <button type="button" class="search-option"
+                                            data-type="personas" aria-pressed="false">
+                                            <span data-icon="lucide:users" class="text-brown"></span>
+                                            <span class="search-option-label">Personas</span>
+                                            <span class="option-check hidden" data-icon="lucide:check"></span>
+                                        </button>
+
+                                        <button type="button" class="search-option"
+                                            data-type="documentos" aria-pressed="false" data-construccion>
+                                            <span data-icon="lucide:file-text" class="text-brown"></span>
+                                            <span class="search-option-label">Documentos</span>
+                                            <span class="option-check hidden" data-icon="lucide:check"></span>
+                                        </button>
+
+                                        <button type="button" class="search-option text-14"
+                                            data-type="lugares" aria-pressed="false">
+                                            <span data-icon="lucide:map-pin" class="text-brown"></span>
+                                            <span class="search-option-label">Lugares</span>
+                                            <span class="option-check hidden" data-icon="lucide:check"></span>
+                                        </button>
+
+                                        <!-- FILTRO TEMPORAL -->
+
+                                        <div class="search-date text-14">
+
+                                            <span data-icon="lucide:calendar-range" class="text-brown"></span>
+                                            <span class="search-date-label text-black">Fecha</span>
+
+                                            <div class="date-control">
+                                                <div class="date-range relative">
+                                                    <div class="date-track"></div>
+                                                    <div class="date-selected" id="dateSelected"></div>
+
+                                                    <input id="dateFrom" type="range"
+                                                        min="1930" max="2026" value="1930"
+                                                        aria-label="Año inicial">
+
+                                                    <input id="dateTo" type="range"
+                                                        min="1930" max="2026" value="2026"
+                                                        aria-label="Año final">
+                                                </div>
+
+                                                <div class="date-values">
+                                                    <span id="dateFromLabel">1930</span>
+                                                    <span id="dateToLabel">2026</span>
+                                                </div>
+                                            </div>
+
+                                            <button type="button" id="dateClear"
+                                                class="date-clear hidden"
+                                                aria-label="Quitar filtro de fecha">
+                                                <span data-icon="lucide:x"></span>
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <input type="search" id="searchInput" class="pl-0 border-0 input flex-1 bg-transp text-14" placeholder="Buscar fotos, documentos, eventos y mucho más..."
+                                    aria-label="Buscar en todo el archivo" autocomplete="off">
+
+                                <span id="searchStatus" class="ah-query-status" role="status"></span>
+                                <span id="searchLoader"
+                                    class="search-loader hidden"
+                                    aria-hidden="true"></span>
+
+                                <button type="button" id="searchSettings"
+                                    class="btn bg-transp text-001 p-2"
+                                    aria-label="Configuración de búsqueda">
+                                    <span data-icon="lucide:settings" class="text-brown icon-21"></span>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FIN BUSCADOR -->
+
+                </div>
+
+            </section>
+
+            <!-- VISTA PREVIA DEL BUSCADOR -->
+
+            <section id="searchPreview" class="search-preview hidden" aria-label="Coincidencias de búsqueda" aria-live="polite">
+                <div class="search-preview-inner">
+                    <div class="search-preview-heading">
+                        <div class="search-preview-title-group">
+                            <span data-icon="lucide:search" aria-hidden="true"></span>
+                            <h2 id="searchPreviewTitle">Resultados para «…»</h2>
+                            <span id="searchPreviewCount" class="search-preview-count"></span>
+                        </div>
+                        <button type="button" id="searchPreviewAll" class="search-preview-all" data-construccion>
+                            Ver todos los resultados <span data-icon="lucide:arrow-right" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div id="searchPreviewStatus" class="ah-preview-status hidden" role="status"></div>
+                    <div id="searchPreviewCards" class="search-preview-cards"></div>
+                    <p id="searchPreviewEmpty" class="search-preview-empty hidden">No encontramos coincidencias. Probá con otros términos o modificá los filtros.</p>
+                </div>
+            </section>
+
+            <section id="proyecto" class="py-24 bg-brown-600 mobile-screen" >
+
+                <div class="container content" id="contenido">
+
+                    <div
+                        data-gbslider
+                        data-gbslider-effect="slide"
+                        data-gbslider-loop="true"
+                        data-gbslider-autoplay
+                        data-gbslider-interval="6500"
+                        data-gbslider-pause="hover"
+                        >
+
+                        <div data-gbslider-track>
+
+                            <!-- PROYECTO -->
+                            <div data-gbslider-item>
+
+                                <div class="grid grid-2 gap-8 project-slide-layout">
+
+                                    <div class="montserrat">
+
+                                        <div role="tabpanel" aria-live="polite">
+
+                                            <p class="section-eyebrow text-brown">
+                                                EL PROYECTO
+                                            </p>
+
+                                            <img src="img/1-divisor.png" alt="" width="75">
+
+                                            <h2 class="section-title section-title--editorial mt-6">
+                                                <span>Nuestra historia</span>
+                                                <span class="text-brown">
+                                                    merece permanecer
+                                                </span>
+                                            </h2>
+
+                                            <p class="mt-8 text-16 lh-3 mulish">
+                                                El Archivo Histórico Digital de General Fernández Oro es una iniciativa destinada
+                                                a reunir y organizar el patrimonio histórico de nuestra localidad, creando un espacio
+                                                de consulta y acceso abierto para toda la comunidad.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="flex cross-center main-center" >
+                                        <img src="img/1-proyecto-slider.webp" alt="Fotografías históricas de General Fernández Oro" width="96%" >
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- MEMORIA -->
+                            <div data-gbslider-item>
+
+                                <div class="grid grid-2 gap-8 project-slide-layout">
+
+                                    <div class="montserrat">
+
+                                        <div id="proyecto-contenido-2" role="tabpanel" aria-live="polite">
+
+                                            <p class="section-eyebrow text-brown">
+                                                NUESTRA MEMORIA
+                                            </p>
+
+                                            <img src="img/1-divisor.png" alt="" width="75">
+
+                                            <h2 class="section-title section-title--editorial mt-6">
+                                                <span>Preservar la memoria y</span>
+                                                <span class="text-brown">
+                                                    construir el futuro
+                                                </span>
+                                            </h2>
+
+                                            <p class="mt-8 text-16 lh-3 mulish">
+                                                Cada fotografía, documento y testimonio nos permite recuperar fragmentos
+                                                de nuestra identidad, poniendo en valor nuestra historia y experiencias
+                                                para preservar ese legado en las generaciones presentes y futuras.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="flex cross-center main-center">
+                                        <img src="img/2-memoria-slider.webp" alt="Memoria histórica de General Fernández Oro" width="96%">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- ARTICULACIÓN -->
+                            <div data-gbslider-item>
+
+                                <div class="grid grid-2 gap-8 project-slide-layout">
+
+                                    <div class="montserrat">
+
+                                        <div id="proyecto-contenido-3" role="tabpanel" aria-live="polite">
+
+                                            <p class="section-eyebrow text-brown">
+                                                ARTICULACIÓN INSTITUCIONAL
+                                            </p>
+
+                                            <img src="img/1-divisor.png" alt="" width="75">
+
+                                            <h2 class="section-title section-title--editorial mt-6">
+                                                <span>Una iniciativa construida</span>
+                                                <span class="block text-brown">
+                                                    en comunidad
+                                                </span>
+                                            </h2>
+
+                                            <p class="mt-8 text-16 lh-3 mulish">
+                                                Un proyecto articulado entre la escuela secundaria <span class="fw-600">ESRN 14</span>, la <span class="fw-600">Municipalidad de General Fernández Oro</span>
+                                                y la <span class="fw-600">Universidad Nacional del Comahue.</span>
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="flex cross-center main-center">
+                                        <img src="img/3-articulacion-slider.webp" alt="Comunidad y patrimonio histórico de General Fernández Oro" width="96%" >
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="text-brown mt-18" data-gbslider-dots="outside"></div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="py-16 bg-stone-800 montserrat" id="fondos">
+
+                <div class="container archive-collections flex cross-center gap-8">
+
+                    <!-- Presentación -->
+                    <div class="flex-1 text-brown-500 border-r border-stone-600 pr-8">
+
+                        <p class="section-eyebrow text-oro">
+                            FONDOS DOCUMENTALES
+                        </p>
+
+                        <img src="img/1-divisor.png" alt=""
+                            width="60" class="block mt-2">
+
+                        <h2 class="section-title mt-6">
+                            <span class="block">Un patrimonio</span>
+                            <span class="block">
+                                para <span class="text-oro">descubrir</span>
+                            </span>
+                        </h2>
+
+                    </div>
+
+                    <!-- Categorías -->
+                    <div class="flex-2 grid grid-4 sm-grid-2 gap-2 text-center">
+
+                        <!-- Personas -->
+                        <a href="#" data-construccion>
+                            <div class="hover-up">
+
+                                <img src="img/personas.svg" alt="" width="70%" class="block mx-auto">
+
+                                <p class="text-16 fw-500 text-marfil-300 mt-3">
+                                    Personas
+                                </p>
+
+                            </div>
+                        </a>
+
+                        <!-- Fotografías -->
+                        <a href="#" data-construccion>
+                            <div class="hover-up">
+
+                                <img src="img/fotografias.svg" alt="" width="70%" class="block mx-auto">
+
+                                <p class="text-16 fw-500 text-marfil-300 mt-3">
+                                    Fotografías
+                                </p>
+
+                            </div>
+                        </a>
+
+                        <!-- Documentos -->
+                        <a href="#" data-construccion="">
+                            <div class="hover-up">
+
+                                <img src="img/documentos.svg" alt="" width="70%" class="block mx-auto">
+
+                                <p class="text-16 fw-500 text-marfil-300 mt-3">
+                                    Documentos
+                                </p>
+
+                            </div>
+                        </a>
+
+                        <!-- Testimonios -->
+                        <a href="#" data-construccion="">
+                            <div class="hover-up">
+
+                                <img src="img/testimonios.svg" alt="" width="70%" class="block mx-auto">
+
+                                <p class="text-16 fw-500 text-marfil-300 mt-3">
+                                    Testimonios
+                                </p>
+
+                            </div>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CRONOLOGÍA -->
+            <section id="cronologia" class="py-24 montserrat bg-brown-600"
+                aria-labelledby="cronologia-titulo">
+                <div class="container cronologia-layout">
+                    <div class="cronologia-intro">
+                        <p class="section-eyebrow text-brown">CRONOLOGÍA</p>
+                        <img src="img/1-divisor.png" alt="" width="60" class="block mt-2">
+                        <h2 id="cronologia-titulo" class="section-title">Recorré la historia
+                            <span>por décadas</span>
+                        </h2>
+                        <p class="mt-4 mulish">Explorá los principales acontecimientos de General Fernández Oro a lo largo del tiempo.</p>
+                    </div>
+                    <div class="cronologia-panel">
+                        <div class="cronologia-linea" aria-hidden="true"></div>
+                        <button type="button" class="cronologia-accion section-action" data-construccion>
+                            Ver acontecimientos de la década
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FIN CRONOLOGÍA -->
+
+            <!-- DESTACADOS -->
+
+            <section class="py-24 bg-stone-800 flex cross-center montserrat"
+                id="destacados">
+
+                <div class="container grid grid-3 md-grid-2 gap-2 cross-center destacados-layout">
+
+                    <!-- PRESENTACIÓN -->
+                    <div class="text-brown-500 destacados-intro">
+
+                        <p class="section-eyebrow text-oro">
+                            DESTACADOS
+                        </p>
+
+                        <img src="img/1-divisor.png"
+                            alt=""
+                            width="60"
+                            class="block mt-2">
+
+                        <h2 class="section-title mt-6">
+
+                            <span class="block">Historias que</span>
+
+                            <span class="block">
+                                dejaron <span class="text-oro">huellas</span>
+                            </span>
+
+                        </h2>
+
+                        <p class="mt-4 text-stone-300 mulish text-16">
+
+                            Momentos, lugares y protagonistas de nuestra ciudad
+
+                        </p>
+
+                    </div>
+
+                    <!-- TARJETAS -->
+                    <div id="featuredCards"
+                        class="col-span-2 grid grid-3 gap-6 destacados-cards"
+                        role="region"
+                        aria-label="Historias destacadas"
+                        tabindex="0">
+
+                        <p class="destacados-status" role="status">Cargando historias destacadas…</p>
+
+                    </div>
+
+                    <!-- ACCIÓN -->
+                    <div class="destacados-action">
+
+                        <button class="mulish section-action fw-600 btn bg-transp px-12 py-3
+                           border border-1 border-white
+                           text-white radius-full" data-construccion>
+
+                           Explorar
+
+                            <i data-icon="lucide:arrow-right"
+                                class="text-white ml-2 icon-18"
+                                aria-hidden="true"></i>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FIN DESTACADOS -->
+
+            <!-- MAPA HISTÓRICO -->
+
+            <section id="mapa-historico"
+                class="py-24 bg-brown-600 montserrat"
+                aria-labelledby="mapa-titulo">
+
+                <div class="container grid grid-2 cross-center mapa-layout">
+
+                    <!-- IMAGEN CARTOGRÁFICA -->
+
+                    <div class="mapa-visual flex main-center cross-center">
+
+                        <img src="img/mapa-historico.svg" alt="Ilustración cartográfica del mapa histórico" class="block" loading="lazy" decoding="async">
+
+                    </div>
+
+                    <!-- PRESENTACIÓN -->
+
+                    <div class="mapa-intro">
+
+                        <p class="section-eyebrow text-brown">
+                            MAPA HISTÓRICO
+                        </p>
+
+                        <img src="img/1-divisor.png"
+                            alt=""
+                            width="60"
+                            class="block mt-2">
+
+                        <h2 id="mapa-titulo"
+                            class="section-title mt-6">
+
+                            <span class="block">
+                                Cada lugar,
+                            </span>
+
+                            <span class="block text-brown">
+                                una historia
+                            </span>
+
+                        </h2>
+
+                        <p class="mt-4 text-stone-800 lh-3 mulish text-16">
+                            Descubrí los lugares que forman parte
+                            de nuestra memoria y las historias
+                            que guardan
+                        </p>
+
+                    </div>
+
+                    <!-- ACCIÓN -->
+
+                    <div class="mapa-action">
+
+                        <a href="#"
+                            class="mulish section-action fw-600 btn bg-brown text-white
+                      radius-full px-8 py-3 mt-6" data-construccion>
+
+                            Ver mapa histórico
+
+                            <i data-icon="lucide:arrow-right"
+                                class="text-white ml-2 icon-18"
+                                aria-hidden="true"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FIN MAPA HISTÓRICO -->
+
+            <section class="bg-colaborar bg-image text-white py-12 overlay">
+
+                <div class="container content">
+
+                    <div class="contribution-card flex flex-wrap cross-center main-between gap-6
+                            bg-stone-800 border border-1 border-stone-700 radius-5 p-4 alpha-60 montserrat">
+
+                        <!-- Icono y título -->
+                        <div class="flex cross-center gap-5">
+
+                            <div class="border-r border-stone-600 pr-5">
+                                <i data-icon="lucide:images" class="icon-48 text-marfil-300"></i>
+                            </div>
+
+                            <h2 class="section-title section-title--compact text-brown-300">
+                                Tu historia también
+                                <span class="block text-orange-300">
+                                    es parte del archivo
+                                </span>
+                            </h2>
+
+                        </div>
+
+                        <!-- Descripción -->
+                        <p class="flex-1 mulish text-14 lh-4 text-brown-300">
+                            Compartí fotografías, documentos o testimonios y ayudanos a 
+                            preservar la memoria de nuestra ciudad
+                        </p>
+
+                        <!-- Acción -->
+                        <div class="flex main-center border-l border-stone-600 pl-6">
+
+                            <a href="#"
+                                class="flex cross-center main-center
+                                  bg-brown-300 text-stone-900 radius-full
+                                  px-8 py-3 mulish section-action fw-600 alpha-100 hover-up" data-aportar>
+
+                                Aportar
+                                <i data-icon="lucide:arrow-right"
+                                    class="ml-2 icon-18"
+                                    aria-hidden="true" >
+                                </i>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer class="bg-beige-100 py-6 overlay-20">
+
+            <div class="container content grid grid-3 text-center cross-center">
+
+                <div class="flex main-center cross-center">
+
+                    <div>
+                        <img src="img/logo-1181.svg" alt="" width="52" height="52">
+                    </div>
+
+                    <div class="pl-2 text-left montserrat">
+
+                        <p class="border-l border-1 pl-2 fw-600 text-14">
+                            Preservando nuestra<span class="text-brown"> Historia</span>
+                        </p>
+
+                        <p class="ls-1- border-l border-1 pl-2 fw-500 lh-1 text-12 text-black">
+                            <i>Archivo Histórico Digital</i> <img src="img/1-divisor.png" alt="" aria-hidden="true" width="70">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div id="copy">
+
+                    <p class="montserrat fw-600 text-14">
+                        &copy; 2026 AHDGFO
+                    </p>
+
+                    <p class="mulish fw-500 text-12">
+                        General Fernández Oro
+                    </p>
+
+                </div>
+
+                <div class="flex main-center mulish">
+
+                    <a href="#" aria-label="ESRN N.º 14">
+                        <img src="img/1-esrn_14.webp" loading="lazy" decoding="async" alt="ESRN N.º 14" width="52">
+                        <p class="text-12 fw-600 text-black">ESRN 14</p>
+                    </a>
+
+                    <a href="#" aria-label="Universidad Nacional del Comahue" class="mx-5">
+                        <img src="img/2-universidad.webp" loading="lazy" decoding="async" alt="Universidad Nacional del Comahue" width="52">
+                        <p class="text-12 fw-600 text-black">UNCO</p>
+                    </a>
+
+                    <a href="#" aria-label="Municipalidad de General Fernández Oro" class="mr-5">
+                        <img src="img/3-municipio.webp" loading="lazy" decoding="async" alt="Municipalidad de General Fernández Oro" width="52">
+                        <p class="text-12 fw-600 text-black">MUNI</p>
+                    </a>
+
+                    <a href="#" aria-label="Museo">
+                        <img src="img/4-museo.png" loading="lazy" decoding="async" alt="Museo" width="52">
+                        <p class="text-12 fw-600 text-black">MUSEO</p>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </footer>
+
+        <!-- INICIO DE SESIÓN -->
+        <div class="ah-modal hidden" id="loginModal">
+            <div class="ah-modal-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+                <button type="button" class="ah-modal-close" data-cerrar-login aria-label="Cerrar">
+                    <span data-icon="lucide:x" aria-hidden="true"></span>
+                </button>
+                <h2 id="loginTitle" class="ah-modal-title">Iniciar sesión</h2>
+                <p class="ah-modal-text">Ingresá con tu usuario para cargar registros del archivo.</p>
+
+                <form id="loginForm" novalidate>
+                    <label class="ah-field" for="loginUser">
+                        <span>Usuario</span>
+                        <input type="text" id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false">
+                    </label>
+                    <label class="ah-field" for="loginPass">
+                        <span>Contraseña</span>
+                        <input type="password" id="loginPass" autocomplete="current-password">
+                    </label>
+                    <p class="ah-modal-error hidden" id="loginError" role="alert"></p>
+                    <button type="submit" class="ah-modal-submit" id="loginSubmit">Ingresar</button>
+                </form>
+            </div>
+        </div>
+
+        <script src="js/gbicon.js"></script>
+        <script src="js/coleccion.js"></script>
+        <script src="js/gbslider.js"></script>
+        <script type="module" src="js/app.js"></script>
+
+    </body>
+</html>

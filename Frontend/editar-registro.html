@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edición Completa - Archivo Histórico</title>
+  <style>
+    :root { 
+      --bg-body: #F5F1E8; --bg-surface: #FAF8F4; --text-main: #1F1D1A; 
+      --text-muted: #57524A; --accent-primary: #2C2723; --accent-secondary: #7C5832; --border-color: #D4CBBF; 
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.5; }
+    header { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 0.9rem 5%; }
+    .nav-container { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+    .brand-year { background: var(--accent-primary); color: #FAF8F4; font-weight: 700; font-size: 0.85rem; padding: 0.4rem 0.6rem; border: 1px solid var(--accent-secondary); }
+    .brand-title strong { display: block; font-size: 1rem; color: var(--accent-primary); }
+    .brand-title span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; color: var(--accent-secondary); }
+    nav ul { list-style: none; display: flex; gap: 1.25rem; align-items: center; }
+    nav a { text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 0.9rem; }
+    nav a:hover { color: var(--accent-secondary); }
+    .user-badge { color: var(--accent-secondary); font-weight: 700; font-size: 0.9rem; border-left: 1px solid var(--border-color); padding-left: 1.25rem; }
+    .btn-logout { background: transparent; border: 1px solid var(--accent-secondary); color: var(--accent-secondary); padding: 0.35rem 0.75rem; border-radius: 3px; font-weight: 600; cursor: pointer; }
+    
+    .container { max-width: 880px; margin: 2.5rem auto; padding: 0 5%; }
+    .form-header { margin-bottom: 1.75rem; display: flex; justify-content: space-between; align-items: center; }
+    .form-header h1 { color: var(--accent-primary); font-size: 1.85rem; }
+    .btn-volver { background: transparent; border: 1px solid var(--accent-primary); color: var(--accent-primary); padding: 0.4rem 1rem; border-radius: 3px; text-decoration: none; font-weight: 600; font-size: 0.85rem; }
+    .btn-volver:hover { background: var(--accent-primary); color: #FAF8F4; }
+
+    .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 4px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .card-title { margin-bottom: 1.25rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-color); }
+    .card-title h2 { font-size: 1.2rem; color: var(--accent-primary); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 0.35rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 3px; font-family: inherit; background: #FFF; }
+    textarea { resize: vertical; min-height: 80px; }
+    
+    .btn-add { background: transparent; color: var(--accent-secondary); border: 1px solid var(--accent-secondary); padding: 0.45rem 1rem; border-radius: 3px; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
+    .btn-save { background: var(--accent-primary); color: #FAF8F4; border: none; padding: 0.8rem 2rem; border-radius: 3px; font-weight: 600; cursor: pointer; font-size: 1rem; }
+    .btn-save:hover { background: var(--accent-secondary); }
+    .alert-success { display: none; background: #D4E3C5; border: 1px solid #9EB886; color: #2E4B19; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; }
+    .repeatable-item { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px dashed var(--border-color); }
+    .tags-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .tag-chip { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--accent-primary); color: #FAF8F4; padding: 0.3rem 0.65rem; border-radius: 3px; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-year">1931</span>
+        <div class="brand-title"><strong>Archivo Histórico</strong><span>GENERAL FERNÁNDEZ ORO</span></div>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="subir-archivo.html">Gestor de Carga</a></li>
+          <li><a href="gestionar.html">Administrar</a></li>
+          <li><a href="historial.html">Historial</a></li>
+          <li id="navUsuarios" style="display: none;"><a href="usuarios.html">Usuarios</a></li>
+          <li class="user-badge" id="userBadge"></li>
+          <li><button type="button" id="btnLogout" class="btn-logout">Cerrar sesión</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="form-header">
+      <h1>Edición Completa de Registro</h1>
+      <a href="gestionar.html" class="btn-volver">← Volver a Administración</a>
+    </div>
+
+    <div class="alert-success" id="alertSuccess">
+      ¡Registro modificado por completo con éxito! Redirigiendo...
+    </div>
+
+    <form id="formEditarCompleto" enctype="multipart/form-data">
+      
+      <section class="card">
+        <div class="card-title"><h2>Datos de la fotografía</h2></div>
+        
+        <div class="field">
+          <label>Código Único</label>
+          <input type="text" id="codigo_AHDGFO" disabled style="background: #EFEBE1;">
+        </div>
+
+        <div class="field">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo">
+        </div>
+        
+        <div class="field">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" name="descripcion"></textarea>
+        </div>
+        
+        <div class="row-3">
+          <div class="field">
+            <label for="nombreAportante">Nombre del Aportante</label>
+            <input type="text" id="nombreAportante" name="nombreAportante">
+          </div>
+          <div class="field">
+            <label for="contacto">Contacto del Aportante</label>
+            <input type="text" id="contacto" name="contacto">
+          </div>
+          <div class="field">
+            <label for="autor_fotografia">Autor de fotografía</label>
+            <input type="text" id="autor_fotografia" name="autor_fotografia">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="lugar_representado">Lugar representado</label>
+            <input type="text" id="lugar_representado" name="lugar_representado">
+          </div>
+          <div class="field">
+            <label for="informacion_reverso">Información del reverso</label>
+            <input type="text" id="informacion_reverso" name="informacion_reverso">
+          </div>
+        </div>
+
+        <div class="field" style="max-width: 48%;">
+          <label for="fecha_aproximada">Fecha aproximada</label>
+          <input type="text" id="fecha_aproximada" name="fecha_aproximada">
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2>Archivos digitales y fotografías</h2></div>
+        
+        <div class="field">
+          <label>Fotografías / archivos actuales del registro</label>
+          <div id="archivosActualesContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin-top: 0.5rem;">
+            <p style="color: var(--text-muted); font-size: 0.88rem;">Cargando archivos actuales...</p>
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.25rem 0;">
+        <label style="margin-bottom: 0.75rem;">Subir nueva fotografía o archivo adicional</label>
+
+        <div id="archivosContainer">
+          <div class="repeatable-item">
+            <div class="row-2">
+              <div class="field"><label>Tipo</label><select name="tipo[]"><option value="access">ACCESS</option><option value="master">MASTER</option></select></div>
+              <div class="field">
+                <label>Formato</label>
+                <select name="formato[]">
+                  <option value="jpg">JPG</option>
+                  <option value="png">PNG</option>
+                  <option value="webp">WEBP</option>
+                  <option value="tiff">TIFF</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>Seleccionar archivo</label><input type="file" name="archivo[]" accept="image/*"></div>
+          </div>
+        </div>
+        <button type="button" class="btn-add" id="btnAddArchivo">Añadir otro archivo</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2>Personas identificadas</h2></div>
+        <div id="personasContainer">
+          <div class="repeatable-item">
+            <div class="row-2">
+              <div class="field"><label>Nombre</label><input type="text" name="nombre[]"></div>
+              <div class="field"><label>Apellido</label><input type="text" name="apellido[]"></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Apodo</label><input type="text" name="apodo[]"></div>
+              <div class="field"><label>Identificación</label>
+                <select name="identificacion[]">
+                  <option value="probable">PROBABLE</option>
+                  <option value="confirmada">CONFIRMADA</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-add" id="btnAddPersona">Añadir otra persona</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2>Palabras Clave</h2></div>
+        <div class="row-2">
+          <div class="field">
+            <select id="palabra_clave_existente">
+              <option value="">-- Cargar palabras clave --</option>
+              <option value="nuevo">+ Escribir nueva palabra...</option>
+            </select>
+          </div>
+          <div class="field" id="campo_nueva_palabra" style="display: none;">
+            <input type="text" id="nueva_palabra" placeholder="Escribir nueva palabra...">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="tags-list" id="tagsList"></div>
+          <button type="button" class="btn-add" id="btnAddPalabra" style="margin-top: 0;">Añadir etiqueta</button>
+        </div>
+      </section>
+
+      <div style="text-align: right; margin-top: 1.5rem; margin-bottom: 3rem;">
+        <button type="submit" class="btn-save">Guardar Cambios Completos</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const currentUser = localStorage.getItem('usuario_ahgfo');
+    const currentUserId = localStorage.getItem('id_usuario_ahgfo');
+    const roleCheck = localStorage.getItem('rol_ahgfo');
+
+    if (!currentUser || !currentUserId) {
+      window.location.href = "index.html";
+    } else if (roleCheck !== 'super_admin' && roleCheck !== 'administrador') {
+      alert("Acceso denegado: no tienes permisos de administrador.");
+      window.location.href = "index.html";
+    } else {
+      document.getElementById('userBadge').textContent = 'Perfil: ' + currentUser;
+      const navUsr = document.getElementById('navUsuarios');
+      if (navUsr) navUsr.style.display = 'inline-block';
+    }
+
+    document.getElementById('btnLogout').addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const registroId = urlParams.get('id');
+
+    if (!registroId) {
+      window.location.href = "gestionar.html";
+    }
+
+    // --- ARCHIVOS ACTUALES ---
+    let archivosAEliminar = [];
+
+    function renderizarArchivosActuales(archivos) {
+      const contenedor = document.getElementById('archivosActualesContainer');
+      contenedor.innerHTML = '';
+
+      if (!archivos || archivos.length === 0) {
+        contenedor.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">Este registro no tiene archivos asociados.</p>';
+        return;
+      }
+
+      archivos.forEach(arch => {
+        const marcadoEliminar = archivosAEliminar.includes(arch.id);
+        let ruta = (arch.ruta_almacenamiento || '').replace(/\\/g, '/');
+        if (ruta && !ruta.startsWith('http')) {
+          if (!ruta.startsWith('uploads/')) ruta = 'uploads/' + ruta;
+          ruta = `https://archivohistoricofo-back.fi.uncoma.edu.ar/${encodeURI(ruta)}`;
+        }
+
+        const card = document.createElement('div');
+        card.style.cssText = `
+          border: 1px solid ${marcadoEliminar ? '#8B2E2E' : 'var(--border-color)'};
+          background: ${marcadoEliminar ? '#F6E6E6' : '#FFF'};
+          border-radius: 4px;
+          padding: 0.65rem;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 0.5rem;
+          opacity: ${marcadoEliminar ? '0.65' : '1'};
+        `;
+
+        card.innerHTML = `
+          <div>
+            <img src="${ruta}" alt="${arch.nombre_archivo}" style="width:100%; height:130px; object-fit:cover; border-radius:3px; border:1px solid #E5DFD5; background:#EFEBE1;" onerror="this.style.display='none'">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--accent-primary); margin-top:0.4rem; word-break:break-all;">
+              ${arch.nombre_archivo}
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">
+              ${arch.tipo_archivo} · ${arch.formato}
+            </div>
+          </div>
+          <button type="button" class="btn-toggle-del" style="
+            width:100%; padding:0.35rem; border-radius:3px; font-size:0.78rem; font-weight:600; cursor:pointer;
+            border: 1px solid ${marcadoEliminar ? 'var(--accent-primary)' : '#8B2E2E'};
+            background: ${marcadoEliminar ? 'var(--accent-primary)' : 'transparent'};
+            color: ${marcadoEliminar ? '#FAF8F4' : '#8B2E2E'};
+          ">
+            ${marcadoEliminar ? 'Deshacer eliminación' : 'Quitar fotografía'}
+          </button>
+        `;
+
+        card.querySelector('.btn-toggle-del').addEventListener('click', () => {
+          if (archivosAEliminar.includes(arch.id)) {
+            archivosAEliminar = archivosAEliminar.filter(id => id !== arch.id);
+          } else {
+            archivosAEliminar.push(arch.id);
+          }
+          renderizarArchivosActuales(archivos);
+        });
+
+        contenedor.appendChild(card);
+      });
+    }
+
+    // --- AGREGAR MÁS ARCHIVOS ---
+    document.getElementById('btnAddArchivo').addEventListener('click', () => {
+      const div = document.createElement('div');
+      div.className = 'repeatable-item';
+      div.innerHTML = `
+        <div class="row-2">
+          <div class="field"><label>Tipo</label><select name="tipo[]"><option value="access">ACCESS</option><option value="master">MASTER</option></select></div>
+          <div class="field"><label>Formato</label><select name="formato[]"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option><option value="tiff">TIFF</option></select></div>
+        </div>
+        <div class="field"><label>Seleccionar archivo</label><input type="file" name="archivo[]" accept="image/*"></div>`;
+      document.getElementById('archivosContainer').appendChild(div);
+    });
+
+    // --- PERSONAS ---
+    function crearFilaPersona(nombre = '', apellido = '', apodo = '', confirmada = false) {
+      const div = document.createElement('div');
+      div.className = 'repeatable-item';
+      div.innerHTML = `
+        <div class="row-2">
+          <div class="field"><label>Nombre</label><input type="text" name="nombre[]" value="${nombre}"></div>
+          <div class="field"><label>Apellido</label><input type="text" name="apellido[]" value="${apellido}"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Apodo</label><input type="text" name="apodo[]" value="${apodo}"></div>
+          <div class="field"><label>Identificación</label>
+            <select name="identificacion[]">
+              <option value="probable" ${!confirmada ? 'selected' : ''}>PROBABLE</option>
+              <option value="confirmada" ${confirmada ? 'selected' : ''}>CONFIRMADA</option>
+            </select>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <button type="button" class="btn-add" style="margin-top:0; border-color:#8B2E2E; color:#8B2E2E;" onclick="this.closest('.repeatable-item').remove()">Quitar persona</button>
+        </div>`;
+      return div;
+    }
+
+    document.getElementById('btnAddPersona').addEventListener('click', () => {
+      document.getElementById('personasContainer').appendChild(crearFilaPersona());
+    });
+
+    // --- PALABRAS CLAVE (ETIQUETAS / COLECCIONES) ---
+    let palabrasNuevas = [];
+    let palabrasIDs = [];
+
+    function renderizarChips() {
+      const tagsList = document.getElementById('tagsList');
+      tagsList.innerHTML = '';
+
+      palabrasIDs.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.innerHTML = `${item.termino} <button type="button" style="background:none;border:none;color:#FAF8F4;font-weight:700;cursor:pointer;margin-left:4px;" title="Quitar">×</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          palabrasIDs = palabrasIDs.filter(p => String(p.id) !== String(item.id));
+          renderizarChips();
+        });
+        tagsList.appendChild(chip);
+      });
+
+      palabrasNuevas.forEach((termino, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.innerHTML = `${termino} <button type="button" style="background:none;border:none;color:#FAF8F4;font-weight:700;cursor:pointer;margin-left:4px;" title="Quitar">×</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          palabrasNuevas.splice(idx, 1);
+          renderizarChips();
+        });
+        tagsList.appendChild(chip);
+      });
+    }
+    
+    fetch('https://archivohistoricofo-back.fi.uncoma.edu.ar/api/palabras-clave')
+      .then(res => res.json())
+      .then(data => {
+        const select = document.getElementById('palabra_clave_existente');
+        select.innerHTML = '<option value="">-- Seleccionar palabra clave --</option>';
+        data.forEach(item => {
+          select.innerHTML += `<option value="${item.id}" data-text="${item.termino}">${item.termino}</option>`;
+        });
+        select.innerHTML += '<option value="nuevo">+ Escribir nueva palabra...</option>';
+      });
+
+    document.getElementById('palabra_clave_existente').addEventListener('change', function () {
+      document.getElementById('campo_nueva_palabra').style.display = (this.value === 'nuevo') ? 'block' : 'none';
+    });
+
+    document.getElementById('btnAddPalabra').addEventListener('click', () => {
+      const select = document.getElementById('palabra_clave_existente');
+      const input = document.getElementById('nueva_palabra');
+      
+      if (select.value === 'nuevo' && input.value.trim()) {
+        const nombre = input.value.trim();
+        if (!palabrasNuevas.some(p => p.toLowerCase() === nombre.toLowerCase())) {
+          palabrasNuevas.push(nombre);
+        }
+      } else if (select.value && select.value !== 'nuevo') {
+        const opcionElegida = select.options[select.selectedIndex];
+        const nombre = opcionElegida.getAttribute('data-text');
+        if (!palabrasIDs.some(p => String(p.id) === String(select.value))) {
+          palabrasIDs.push({ id: select.value, termino: nombre });
+        }
+      }
+
+      renderizarChips();
+      select.value = '';
+      input.value = '';
+      document.getElementById('campo_nueva_palabra').style.display = 'none';
+    });
+
+    // --- CARGA INICIAL COMPLETA DEL REGISTRO ---
+    fetch(`https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros/${registroId}/detalle`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.error || !data.registro) {
+          alert(data.error || "Registro no encontrado");
+          window.location.href = "gestionar.html";
+          return;
+        }
+        const reg = data.registro;
+        document.getElementById('codigo_AHDGFO').value = reg.codigo_ahdgfo || '';
+        document.getElementById('titulo').value = reg.titulo || '';
+        document.getElementById('descripcion').value = reg.descripcion || '';
+        document.getElementById('nombreAportante').value = reg.nombreaportante || '';
+        document.getElementById('contacto').value = reg.contacto || '';
+        document.getElementById('autor_fotografia').value = reg.autor_fotografia || '';
+        document.getElementById('lugar_representado').value = reg.lugar_representado || '';
+        document.getElementById('informacion_reverso').value = reg.informacion_reverso || '';
+        document.getElementById('fecha_aproximada').value = reg.fecha_aproximada || '';
+
+        // Precargar archivos actuales
+        renderizarArchivosActuales(data.archivos || []);
+
+        // Precargar palabras clave existentes
+        if (Array.isArray(data.palabras_clave)) {
+          palabrasIDs = data.palabras_clave.map(pc => ({ id: pc.id, termino: pc.termino }));
+          renderizarChips();
+        }
+
+        // Precargar personas identificadas existentes
+        if (Array.isArray(data.personas) && data.personas.length > 0) {
+          const contPersonas = document.getElementById('personasContainer');
+          contPersonas.innerHTML = '';
+          data.personas.forEach(p => {
+            contPersonas.appendChild(
+              crearFilaPersona(p.nombre || '', p.apellido || '', p.apodo || '', p.identificacion_confirmada)
+            );
+          });
+        }
+      })
+      .catch(err => console.error("Error al obtener datos:", err));
+
+    // --- ENVÍO DEL FORMULARIO ---
+    document.getElementById('formEditarCompleto').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      formData.append('usuario_id', currentUserId);
+
+      archivosAEliminar.forEach(id => formData.append('archivos_eliminar', id));
+      palabrasIDs.forEach(item => formData.append('palabras_clave_ids', item.id));
+      palabrasNuevas.forEach(term => formData.append('palabras_clave_nuevas', term));
+
+      fetch(`https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros/${registroId}`, {
+        method: 'PUT',
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('alertSuccess').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => window.location.href = "gestionar.html", 1500);
+        } else {
+          alert("Error al actualizar: " + data.error);
+        }
+      })
+      .catch(err => console.error("Error de red:", err));
+    });
+  </script>
+</body>
+</html>

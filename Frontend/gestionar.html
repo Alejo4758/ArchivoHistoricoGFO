@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrar Registros - Archivo Histórico</title>
+  <style>
+    :root { 
+      --bg-body: #F5F1E8; 
+      --bg-surface: #FAF8F4; 
+      --text-main: #1F1D1A; 
+      --text-muted: #57524A; 
+      --accent-primary: #2C2723; 
+      --accent-secondary: #7C5832; 
+      --border-color: #D4CBBF; 
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.5; }
+    header { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 0.9rem 5%; }
+    .nav-container { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+    .brand-year { background: var(--accent-primary); color: #FAF8F4; font-weight: 700; font-size: 0.85rem; padding: 0.4rem 0.6rem; border: 1px solid var(--accent-secondary); }
+    .brand-title strong { display: block; font-size: 1rem; color: var(--accent-primary); }
+    .brand-title span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; color: var(--accent-secondary); }
+    nav ul { list-style: none; display: flex; gap: 1.25rem; align-items: center; }
+    nav a { text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 0.9rem; }
+    nav a:hover, nav a.active { color: var(--accent-secondary); }
+    nav a.active { font-weight: 700; border-bottom: 2px solid var(--accent-secondary); padding-bottom: 2px; }
+    .user-badge { color: var(--accent-secondary); font-weight: 700; font-size: 0.9rem; border-left: 1px solid var(--border-color); padding-left: 1.25rem; }
+    .btn-logout { background: transparent; border: 1px solid var(--accent-secondary); color: var(--accent-secondary); padding: 0.35rem 0.75rem; border-radius: 3px; font-weight: 600; cursor: pointer; }
+    .btn-logout:hover { background: var(--accent-secondary); color: #FAF8F4; }
+    
+    .container { max-width: 1140px; margin: 2.5rem auto; padding: 0 5%; min-height: 55vh; }
+    .page-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; }
+    .page-header h1 { color: var(--accent-primary); font-size: 1.85rem; margin-bottom: 0.25rem; }
+    .page-header p { color: var(--text-muted); font-size: 0.95rem; }
+    
+    .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 4px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .gestion-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .gestion-table th, .gestion-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border-color); text-align: left; }
+    .gestion-table th { background: var(--accent-primary); color: #FAF8F4; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .gestion-table tr:hover { background-color: #EFEBE1; }
+    
+    .btn-action-edit { background: var(--accent-secondary); color: #FFF; border: none; padding: 0.35rem 0.75rem; border-radius: 3px; cursor: pointer; font-weight: 600; font-size: 0.82rem; margin: 0.4rem; }
+    .btn-action-edit:hover { background: #634527; }
+    .btn-action-delete { background: #A65D57; color: #FFF; border: none; padding: 0.35rem 0.75rem; border-radius: 3px; cursor: pointer; font-weight: 600; font-size: 0.82rem; margin-left: 0.4rem; }
+    .btn-action-delete:hover { background: #8C4C47; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-year">1931</span>
+        <div class="brand-title"><strong>Archivo Histórico</strong><span>GENERAL FERNÁNDEZ ORO</span></div>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="subir-archivo.html">Gestor de Carga</a></li>
+          <li><a href="gestionar.html" class="active">Administrar</a></li>
+          <li><a href="historial.html">Historial</a></li>
+          <li id="navUsuarios" style="display: none;"><a href="usuarios.html">Usuarios</a></li>
+          <li class="user-badge" id="userBadge"></li>
+          <li><button type="button" id="btnLogout" class="btn-logout">Cerrar sesión</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Administración de Registros</h1>
+        <p>Modifica o elimina la información documental del archivo</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div style="overflow-x: auto;">
+        <table class="gestion-table">
+          <thead>
+            <tr>
+              <th>Código AHDGFO</th>
+              <th>Título</th>
+              <th>Lugar Representado</th>
+              <th>Responsable de la carga</th>
+              <th style="text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaGestionBody">
+            <tr><td colspan="5" style="text-align: center;">Cargando registros...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const currentUser = localStorage.getItem('usuario_ahgfo');
+    const currentUserId = localStorage.getItem('id_usuario_ahgfo');
+    const roleCheck = localStorage.getItem('rol_ahgfo');
+
+    if (!currentUser || !currentUserId) {
+      alert("Acceso denegado. Debes iniciar sesión.");
+      window.location.href = "index.html";
+    } else if (roleCheck !== 'super_admin' && roleCheck !== 'administrador') {
+      alert("Acceso denegado: no tienes permisos de administrador.");
+      window.location.href = "index.html";
+    } else {
+      document.getElementById('userBadge').textContent = 'Perfil: ' + currentUser;
+      const navUsr = document.getElementById('navUsuarios');
+      if (navUsr) navUsr.style.display = 'inline-block';
+    }
+
+    document.getElementById('btnLogout').addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    function cargarTablaGestion() {
+      fetch('https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros-gestion')
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById('tablaGestionBody');
+          tbody.innerHTML = '';
+          
+          if(data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No hay registros cargados en la base de datos.</td></tr>';
+            return;
+          }
+
+          data.forEach(reg => {
+            tbody.innerHTML += `
+              <tr>
+                <td><strong>${reg.codigo_ahdgfo}</strong></td>
+                <td>${reg.titulo}</td>
+                <td>${reg.lugar_representado || 'S/D'}</td>
+                <td>${reg.aportante_usuario || 'Sistema'}</td>
+                <td style="text-align: center;">
+                  <button class="btn-action-edit" onclick="editarRegistro(${reg.id})">Editar</button>
+                  <button class="btn-action-delete" onclick="eliminarRegistro(${reg.id})">Eliminar</button>
+                </td>
+              </tr>`;
+          });
+        })
+        .catch(err => {
+          console.error("Error al cargar la gestión:", err);
+          document.getElementById('tablaGestionBody').innerHTML = '<tr><td colspan="5" style="text-align: center; color: #A65D57;">Error al conectar con el servidor.</td></tr>';
+        });
+    }
+
+    function eliminarRegistro(id) {
+      if(confirm("¿Estás seguro de eliminar este registro permanentemente? Se borrarán sus archivos y relaciones asociadas.")) {
+        fetch(`https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros/${id}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario_id: currentUserId })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if(data.success) {
+            alert("Registro eliminado correctamente. La acción se registró en el Historial.");
+            cargarTablaGestion();
+          } else {
+            alert("Error al eliminar: " + data.error);
+          }
+        });
+      }
+    }
+
+    function editarRegistro(id) {
+      window.location.href = `editar-registro.html?id=${id}`;
+    }
+
+    cargarTablaGestion();
+  </script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Carga - Archivo Histórico</title>
+  <style>
+    :root { --bg-body: #F5F1E8; --bg-surface: #FAF8F4; --text-main: #1F1D1A; --text-muted: #57524A; --accent-primary: #2C2723; --accent-secondary: #7C5832; --border-color: #D4CBBF; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.5; }
+    header { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 0.9rem 5%; }
+    .nav-container { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+    .brand-year { background: var(--accent-primary); color: #FAF8F4; font-weight: 700; font-size: 0.85rem; padding: 0.4rem 0.6rem; border: 1px solid var(--accent-secondary); }
+    .brand-title strong { display: block; font-size: 1rem; color: var(--accent-primary); }
+    .brand-title span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; color: var(--accent-secondary); }
+    nav ul { list-style: none; display: flex; gap: 1.25rem; align-items: center; }
+    nav a { text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 0.9rem; }
+    nav a:hover, nav a.active { color: var(--accent-secondary); }
+    nav a.active { font-weight: 700; border-bottom: 2px solid var(--accent-secondary); padding-bottom: 2px; }
+    .user-badge { color: var(--accent-secondary); font-weight: 700; font-size: 0.9rem; border-left: 1px solid var(--border-color); padding-left: 1.25rem; }
+    .btn-logout { background: transparent; border: 1px solid var(--accent-secondary); color: var(--accent-secondary); padding: 0.35rem 0.75rem; border-radius: 3px; font-weight: 600; cursor: pointer; }
+    .container { max-width: 880px; margin: 2.5rem auto; padding: 0 5%; }
+    .form-header { margin-bottom: 1.75rem; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 4px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .card-title { margin-bottom: 1.25rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-color); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 0.35rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 3px; font-family: inherit; }
+    .btn-add { background: transparent; color: var(--accent-secondary); border: 1px solid var(--accent-secondary); padding: 0.45rem 1rem; border-radius: 3px; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
+    .btn-save { background: var(--accent-primary); color: #FAF8F4; border: none; padding: 0.8rem 2rem; border-radius: 3px; font-weight: 600; cursor: pointer; }
+    .alert-success { display: none; background: #D4E3C5; border: 1px solid #9EB886; color: #2E4B19; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; }
+    .repeatable-item { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px dashed var(--border-color); }
+    .tags-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .tag-chip { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--accent-primary); color: #FAF8F4; padding: 0.3rem 0.65rem; border-radius: 3px; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-year">1931</span>
+        <div class="brand-title"><strong>Archivo Histórico</strong><span>GENERAL FERNÁNDEZ ORO</span></div>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="subir-archivo.html" class="active">Gestor de Carga</a></li>
+          <li id="navGestionar" style="display: none;"><a href="gestionar.html">Administrar</a></li>
+          <li id="navHistorial" style="display: none;"><a href="historial.html">Historial</a></li>
+          <li id="navUsuarios" style="display: none;"><a href="usuarios.html">Usuarios</a></li>
+          <li class="user-badge" id="userBadge"></li>
+          <li><button type="button" id="btnLogout" class="btn-logout">Cerrar sesión</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="form-header">
+      <h1>Gestor de Carga Documental</h1>
+    </div>
+
+    <div class="alert-success" id="alertSuccess">
+      Registro guardado en la base de datos bajo el código <strong id="codigoAHDGFO"></strong>.
+    </div>
+
+    <form id="formRegistro" enctype="multipart/form-data">
+
+      <section class="card">
+        <div class="card-title"><h2>Datos de la fotografía</h2></div>
+        
+        <div class="field">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo" required>
+        </div>
+        
+        <div class="field">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" name="descripcion"></textarea>
+        </div>
+        
+        <div class="row-3">
+          <div class="field">
+            <label for="nombreAportante">Nombre del Aportante</label>
+            <input type="text" id="nombreAportante" name="nombreAportante">
+          </div>
+          <div class="field">
+            <label for="contacto">Contacto del Aportante</label>
+            <input type="text" id="contacto" name="contacto">
+          </div>
+          <div class="field">
+            <label for="autor_fotografia">Autor de fotografía</label>
+            <input type="text" id="autor_fotografia" name="autor_fotografia">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="lugar">Lugar representado</label>
+            <input type="text" id="lugar" name="lugar">
+          </div>
+          <div class="field">
+            <label for="informacion_reverso">Información del reverso</label>
+            <input type="text" id="informacion_reverso" name="informacion_reverso">
+          </div>
+        </div>
+
+        <div class="field" style="max-width: 48%;">
+          <label for="fecha">Fecha aproximada</label>
+          <input type="text" id="fecha" name="fecha" placeholder="Ej: ca. 1975">
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2>Archivos digitales</h2></div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Los archivos TIFF se guardan como MASTER y el sistema genera automáticamente una copia JPG liviana para mostrar en la web. Los archivos grandes pueden tardar varios minutos en subir.</p>
+        <div id="archivosContainer">
+          <div class="repeatable-item">
+            <div class="row-2">
+              <div class="field">
+                <label>Tipo</label>
+                <select name="tipo[]">
+                  <option value="access">ACCESS</option>
+                  <option value="master">MASTER</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Formato</label>
+                <select name="formato[]">
+                  <option value="jpg">JPG</option>
+                  <option value="png">PNG</option>
+                  <option value="webp">WEBP</option>
+                  <option value="tiff">TIFF</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Seleccionar archivo</label>
+              <input type="file" name="archivo[]">
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-add" id="btnAddArchivo">Añadir archivo</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2>Personas identificadas</h2></div>
+        <div id="personasContainer">
+          <div class="repeatable-item">
+            <div class="row-2">
+              <div class="field">
+                <label>Nombre</label>
+                <input type="text" name="nombre[]">
+              </div>
+              <div class="field">
+                <label>Apellido</label>
+                <input type="text" name="apellido[]">
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Apodo</label>
+                <input type="text" name="apodo[]">
+              </div>
+              <div class="field">
+                <label>Identificación</label>
+                <select name="identificacion[]">
+                  <option value="probable">PROBABLE</option>
+                  <option value="confirmada">CONFIRMADA</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-add" id="btnAddPersona">Añadir persona</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2>Palabras Clave</h2></div>
+        <div class="row-2">
+          <div class="field">
+            <select id="palabra_clave_existente">
+              <option value="">-- Cargar palabras clave desde BD --</option>
+              <option value="nuevo">+ Escribir nueva palabra...</option>
+            </select>
+          </div>
+          <div class="field" id="campo_nueva_palabra" style="display: none;">
+            <input type="text" id="nueva_palabra" placeholder="Escribir aquí...">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <div class="tags-list" id="tagsList"></div>
+          <button type="button" class="btn-add" id="btnAddPalabra" style="margin-top: 0;">Añadir palabra</button>
+        </div>
+      </section>
+
+      <div style="text-align: right; margin-top: 1.5rem;">
+        <button type="submit" class="btn-save">Guardar registro</button>
+      </div>
+
+      <div id="progresoSubida" style="display: none; margin-top: 1.25rem;">
+        <div id="progresoTexto" style="font-size: 0.92rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 0.4rem;"></div>
+        <div style="height: 12px; background: var(--border-color); border-radius: 6px; overflow: hidden;">
+          <div id="progresoBarra" style="height: 100%; width: 0%; background: var(--accent-secondary); transition: width 0.2s;"></div>
+        </div>
+      </div>
+
+    </form>
+  </main>
+
+  <script>
+    const currentUser = localStorage.getItem('usuario_ahgfo');
+    const currentUserId = localStorage.getItem('id_usuario_ahgfo');
+    const roleCheck = localStorage.getItem('rol_ahgfo');
+
+    if (!currentUser || !currentUserId) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById('userBadge').textContent = 'Perfil: ' + currentUser;
+      if (roleCheck === 'super_admin' || roleCheck === 'administrador') {
+        const navGest = document.getElementById('navGestionar');
+        const navHist = document.getElementById('navHistorial');
+        const navUsr = document.getElementById('navUsuarios');
+        if (navGest) navGest.style.display = 'inline-block';
+        if (navHist) navHist.style.display = 'inline-block';
+        if (navUsr) navUsr.style.display = 'inline-block';
+      }
+    }
+
+    document.getElementById('btnLogout').addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    document.getElementById('btnAddArchivo').addEventListener('click', () => {
+      const div = document.createElement('div');
+      div.className = 'repeatable-item';
+      div.innerHTML = `
+        <div class="row-2">
+          <div class="field"><label>Tipo</label><select name="tipo[]"><option value="access">ACCESS</option><option value="master">MASTER</option></select></div>
+          <div class="field"><label>Formato</label><select name="formato[]"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option><option value="tiff">TIFF</option></select></div>
+        </div>
+        <div class="field"><label>Seleccionar archivo</label><input type="file" name="archivo[]"></div>`;
+      document.getElementById('archivosContainer').appendChild(div);
+    });
+
+    document.getElementById('btnAddPersona').addEventListener('click', () => {
+      const div = document.createElement('div');
+      div.className = 'repeatable-item';
+      div.innerHTML = `
+        <div class="row-2">
+          <div class="field"><label>Nombre</label><input type="text" name="nombre[]"></div>
+          <div class="field"><label>Apellido</label><input type="text" name="apellido[]"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Apodo</label><input type="text" name="apodo[]"></div>
+          <div class="field"><label>Identificación</label>
+            <select name="identificacion[]">
+              <option value="probable">PROBABLE</option>
+              <option value="confirmada">CONFIRMADA</option>
+            </select>
+          </div>
+        </div>`;
+      document.getElementById('personasContainer').appendChild(div);
+    });
+
+    let palabrasNuevas = [];
+    let palabrasIDs = [];
+    
+    fetch('https://archivohistoricofo-back.fi.uncoma.edu.ar/api/palabras-clave')
+      .then(res => res.json())
+      .then(data => {
+        const select = document.getElementById('palabra_clave_existente');
+        select.innerHTML = '<option value="">-- Elegir palabra clave --</option>';
+        data.forEach(item => {
+          select.innerHTML += `<option value="${item.id}" data-text="${item.termino}">${item.termino}</option>`;
+        });
+        select.innerHTML += '<option value="nuevo">+ Agregar nueva palabra...</option>';
+      });
+
+    document.getElementById('palabra_clave_existente').addEventListener('change', function () {
+      document.getElementById('campo_nueva_palabra').style.display = (this.value === 'nuevo') ? 'block' : 'none';
+    });
+
+    document.getElementById('btnAddPalabra').addEventListener('click', () => {
+      const select = document.getElementById('palabra_clave_existente');
+      const input = document.getElementById('nueva_palabra');
+      const tagsList = document.getElementById('tagsList');
+      
+      let nombre = "";
+      if (select.value === 'nuevo' && input.value.trim()) {
+        nombre = input.value.trim();
+        palabrasNuevas.push(nombre);
+      } else if (select.value && select.value !== 'nuevo') {
+        const opcionElegida = select.options[select.selectedIndex];
+        nombre = opcionElegida.getAttribute('data-text');
+        palabrasIDs.push(select.value);
+      }
+
+      if (nombre) {
+        tagsList.innerHTML += `<span class="tag-chip">${nombre}</span>`;
+        select.value = '';
+        input.value = '';
+        document.getElementById('campo_nueva_palabra').style.display = 'none';
+      }
+    });
+
+    function mostrarProgreso(texto, porcentaje) {
+      const caja = document.getElementById('progresoSubida');
+      const recienMostrada = caja.style.display !== 'block';
+      caja.style.display = 'block';
+      // Al empezar, se desplaza la pantalla para que la barra quede a la vista
+      if (recienMostrada) caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('progresoTexto').textContent = texto;
+      document.getElementById('progresoBarra').style.width = porcentaje + '%';
+    }
+    function ocultarProgreso() {
+      document.getElementById('progresoSubida').style.display = 'none';
+    }
+
+    document.getElementById('formRegistro').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const form = this;
+      const btn = form.querySelector('.btn-save');
+      const textoOriginal = btn.textContent;
+      const restaurarBoton = () => { btn.disabled = false; btn.textContent = textoOriginal; ocultarProgreso(); };
+
+      const formData = new FormData(form);
+      formData.append('id_usuario', currentUserId);
+
+      palabrasIDs.forEach(id => formData.append('palabras_clave_ids[]', id));
+      palabrasNuevas.forEach(term => formData.append('palabras_clave_nuevas[]', term));
+
+      // Evita envíos duplicados mientras se sube
+      btn.disabled = true;
+      btn.textContent = 'Subiendo… 0%';
+      mostrarProgreso('Subiendo archivos… 0%', 0);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', 'https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros');
+      xhr.timeout = 0; // sin límite de tiempo en el navegador
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const pct = Math.round(ev.loaded / ev.total * 100);
+          btn.textContent = 'Subiendo… ' + pct + '%';
+          mostrarProgreso('Subiendo archivos… ' + pct + '%', pct);
+        }
+      };
+
+      // Cuando termina la subida, el servidor todavía procesa las imágenes
+      xhr.upload.onload = () => {
+        btn.textContent = 'Procesando imágenes…';
+        mostrarProgreso('Subida completa. El servidor está procesando las imágenes, puede tardar unos segundos…', 100);
+      };
+
+      xhr.onload = () => {
+        restaurarBoton();
+
+        let data;
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch (err) {
+          alert('Respuesta inesperada del servidor (HTTP ' + xhr.status + '). Es posible que el archivo supere el límite permitido.');
+          return;
+        }
+
+        if (data.success) {
+          document.getElementById('codigoAHDGFO').textContent = data.codigo;
+          document.getElementById('alertSuccess').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          form.reset();
+          document.getElementById('tagsList').innerHTML = '';
+          palabrasNuevas = [];
+          palabrasIDs = [];
+
+          document.querySelectorAll('#archivosContainer .repeatable-item:not(:first-child)').forEach(el => el.remove());
+          document.querySelectorAll('#personasContainer .repeatable-item:not(:first-child)').forEach(el => el.remove());
+        } else {
+          alert('Error de guardado: ' + data.error);
+        }
+      };
+
+      xhr.onerror = () => {
+        restaurarBoton();
+        alert('Falla de conexión con el servidor. ¿Está ejecutándose?');
+      };
+
+      xhr.send(formData);
+    });
+  </script>
+</body>
+</html>

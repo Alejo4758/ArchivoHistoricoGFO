@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" width="180" height="150" role="img" aria-labelledby="title">
+<title id="title">Documentos</title>
+<defs>
+ <linearGradient id="rear" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#D9A35C"/><stop offset="1" stop-color="#99642D"/></linearGradient>
+ <linearGradient id="frame" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#F8D69D"/><stop offset=".5" stop-color="#E8B670"/><stop offset="1" stop-color="#BD8843"/></linearGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5D39B"/><stop offset="1" stop-color="#E0B271"/></linearGradient>
+ <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#805125"/><stop offset="1" stop-color="#4E2C13"/></linearGradient>
+</defs>
+<g transform="rotate(-13 90 75)">
+ <rect x="27" y="19" width="133" height="105" rx="13" fill="#130e09" opacity=".28"/>
+ <rect x="25" y="16" width="133" height="105" rx="13" fill="url(#rear)" stroke="#E6B878" stroke-width="2"/>
+ <rect x="32" y="23" width="119" height="91" rx="9" fill="none" stroke="#F5D19A" stroke-opacity=".5"/>
+</g>
+<g transform="rotate(5 90 75)">
+ <rect x="20" y="35" width="144" height="105" rx="13" fill="#120c07" opacity=".32"/>
+ <rect x="18" y="32" width="144" height="105" rx="13" fill="url(#frame)" stroke="#F4D5A1" stroke-width="2"/>
+ <rect x="26" y="40" width="128" height="89" rx="8" fill="url(#paper)" stroke="#A9773E" stroke-width="1"/>
+ <path d="M30 49 Q30 44 36 44 H144" fill="none" stroke="#FFE6BE" stroke-opacity=".65" stroke-linecap="round"/>
+ <path d="M62 53H104L121 70V116H62Z" fill="#F3D4A1" stroke="#A9773E" stroke-width="1.4" transform="translate(2 2)"/>
+ <path d="M62 51H104L121 68V114H62Z" fill="url(#paper)" stroke="url(#ink)" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M104 51V68H121Z" fill="#BD8843" stroke="#805125" stroke-width="2" stroke-linejoin="round"/>
+ <g fill="none" stroke="#74471F" stroke-width="2.2" stroke-linecap="round">
+  <path d="M72 65H92M72 75Q76 71 80 75T88 75T96 75T104 75M72 83Q76 79 80 83T88 83T96 83T104 83M72 91Q76 87 80 91T88 91M72 101H86"/>
+ </g>
+ <circle cx="105" cy="101" r="10" fill="url(#ink)" stroke="#D7A76A" stroke-width="1.3"/>
+ <circle cx="105" cy="101" r="7" fill="none" stroke="#EAC18A" stroke-width="1"/>
+ <path d="M101 104V100L105 97L109 100V104M104 104V101H106V104" fill="none" stroke="#F3D4A1" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+</svg>

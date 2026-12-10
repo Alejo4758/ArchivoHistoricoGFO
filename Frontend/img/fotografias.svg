@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" width="180" height="150" role="img" aria-labelledby="title">
+<title id="title">Fotografías</title>
+<defs>
+ <linearGradient id="rear" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#D9A35C"/><stop offset="1" stop-color="#99642D"/></linearGradient>
+ <linearGradient id="frame" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#F8D69D"/><stop offset=".5" stop-color="#E8B670"/><stop offset="1" stop-color="#BD8843"/></linearGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5D39B"/><stop offset="1" stop-color="#E0B271"/></linearGradient>
+ <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#805125"/><stop offset="1" stop-color="#4E2C13"/></linearGradient>
+</defs>
+<g transform="rotate(-13 90 75)">
+ <rect x="27" y="19" width="133" height="105" rx="13" fill="#130e09" opacity=".28"/>
+ <rect x="25" y="16" width="133" height="105" rx="13" fill="url(#rear)" stroke="#E6B878" stroke-width="2"/>
+ <rect x="32" y="23" width="119" height="91" rx="9" fill="none" stroke="#F5D19A" stroke-opacity=".5"/>
+</g>
+<g transform="rotate(5 90 75)">
+ <rect x="20" y="35" width="144" height="105" rx="13" fill="#120c07" opacity=".32"/>
+ <rect x="18" y="32" width="144" height="105" rx="13" fill="url(#frame)" stroke="#F4D5A1" stroke-width="2"/>
+ <rect x="26" y="40" width="128" height="89" rx="8" fill="url(#paper)" stroke="#A9773E" stroke-width="1"/>
+ <path d="M30 49 Q30 44 36 44 H144" fill="none" stroke="#FFE6BE" stroke-opacity=".65" stroke-linecap="round"/>
+ <path d="M65 64 L73 53 H102 L112 64Z" fill="#74471F"/>
+ <rect x="53" y="57" width="12" height="6" rx="1.5" fill="#805125"/>
+ <rect x="45" y="62" width="90" height="49" rx="4" fill="url(#ink)"/>
+ <path d="M46 73 H134" stroke="#EAC18A" stroke-width="1.5" stroke-opacity=".8"/>
+ <circle cx="90" cy="86" r="23" fill="#563418" stroke="#D7A76A" stroke-width="2"/>
+ <circle cx="90" cy="86" r="17" fill="#E8BC80"/>
+ <circle cx="90" cy="86" r="12" fill="url(#ink)"/>
+ <path d="M82 82 Q84 77 91 77" stroke="#F2C78E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <rect x="118" y="65" width="11" height="5" rx="1.5" fill="#F3D4A1"/>
+</g>
+</svg>

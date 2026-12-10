@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documento Histórico - Archivo General Fernández Oro</title>
+  <style>
+    :root { 
+      --bg-body: #F5F1E8; 
+      --bg-surface: #FAF8F4; 
+      --bg-band: #EAE3D5;
+      --text-main: #1F1D1A; 
+      --text-muted: #57524A; 
+      --accent-primary: #2C2723; 
+      --accent-secondary: #7C5832; 
+      --border-color: #D4CBBF; 
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.6; }
+    
+    header { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 0.9rem 5%; }
+    .nav-container { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+    .brand-year { background: var(--accent-primary); color: #FAF8F4; font-weight: 700; font-size: 0.85rem; padding: 0.4rem 0.6rem; border: 1px solid var(--accent-secondary); }
+    .brand-title strong { display: block; font-size: 1.05rem; color: var(--accent-primary); }
+    .brand-title span { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 1.2px; color: var(--accent-secondary); }
+    nav ul { list-style: none; display: flex; gap: 1.5rem; align-items: center; }
+    nav a { text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 0.92rem; }
+    nav a:hover { color: var(--accent-secondary); }
+
+    .container { max-width: 1040px; margin: 2.25rem auto 4rem; padding: 0 5%; }
+
+    /* Barra superior de navegación contextual */
+    .breadcrumb-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; }
+    .btn-volver { background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--accent-primary); padding: 0.45rem 1rem; border-radius: 3px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+    .btn-volver:hover { border-color: var(--accent-primary); background: var(--accent-primary); color: #FAF8F4; }
+    .archive-ref { font-size: 0.82rem; font-weight: 700; letter-spacing: 1.2px; color: var(--accent-secondary); text-transform: uppercase; }
+
+    /* Exhibición limpia de la fotografía */
+    .photo-showcase {
+      margin-bottom: 2.25rem;
+      text-align: center;
+    }
+    .photo-frame {
+      display: inline-block;
+      background: var(--bg-surface);
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      max-width: 100%;
+    }
+    .photo-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 620px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 2px;
+    }
+    .thumbs-row { 
+      display: flex; 
+      gap: 0.65rem; 
+      flex-wrap: wrap; 
+      justify-content: center; 
+      margin-top: 1rem; 
+    }
+    .thumb-btn { border: 2px solid var(--border-color); border-radius: 3px; padding: 2px; background: var(--bg-surface); cursor: pointer; width: 64px; height: 48px; opacity: 0.65; transition: 0.2s; }
+    .thumb-btn.active, .thumb-btn:hover { border-color: var(--accent-secondary); opacity: 1; }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .photo-aviso { background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: 4px; padding: 2.5rem 1.5rem; color: var(--text-muted); font-style: italic; }
+
+    /* Cédula Museográfica / Ficha Documental */
+    .document-sheet {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 2.5rem 3rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .sheet-header {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .sheet-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-secondary);
+      margin-bottom: 0.5rem;
+    }
+    .sheet-header h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      line-height: 1.25;
+    }
+
+    .sheet-narrative {
+      font-size: 1.05rem;
+      color: var(--text-main);
+      line-height: 1.75;
+      margin-bottom: 2.25rem;
+      text-align: justify;
+    }
+
+    /* Grilla de Datos Históricos */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem 2.5rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border-color);
+    }
+    .catalog-field dt {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-secondary);
+      margin-bottom: 0.25rem;
+    }
+    .catalog-field dd {
+      font-size: 0.98rem;
+      color: var(--accent-primary);
+      font-weight: 500;
+    }
+    .catalog-field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* Sección Personas Retratadas */
+    .portraits-section {
+      margin-top: 2rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border-color);
+    }
+    .portraits-section h2 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-secondary);
+      margin-bottom: 1rem;
+    }
+    .portraits-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .portrait-card {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      padding: 0.55rem 1rem;
+      border-radius: 3px;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .portrait-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    footer { background: var(--accent-primary); color: #E6DFD3; padding: 2rem 5%; }
+    .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+
+    @media (max-width: 768px) {
+      .document-sheet { padding: 1.75rem 1.5rem; }
+      .catalog-grid { grid-template-columns: 1fr; }
+      .sheet-header h1 { font-size: 1.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-year">1931</span>
+        <div class="brand-title"><strong>Archivo Histórico</strong><span>GENERAL FERNÁNDEZ ORO</span></div>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="index.html#colecciones">Colecciones</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb-bar">
+      <button type="button" class="btn-volver" onclick="history.back()">← Volver a la colección</button>
+      <span class="archive-ref" id="codigoRegistro">AHDGFO</span>
+    </div>
+
+    <!-- Fotografía -->
+    <section class="photo-showcase">
+      <div class="photo-frame">
+        <img id="imagenPrincipal" src="" alt="Fotografía del Archivo Histórico">
+      </div>
+      <div class="thumbs-row" id="miniaturasContainer" style="display: none;"></div>
+      <p class="photo-aviso" id="avisoImagen" style="display: none;"></p>
+    </section>
+
+    <!-- Cédula Documental -->
+    <article class="document-sheet">
+      <div class="sheet-header">
+        <div class="sheet-kicker">
+          <span id="kickerFecha">S/D</span>
+          <span>•</span>
+          <span id="kickerLugar">General Fernández Oro</span>
+        </div>
+        <h1 id="tituloRegistro">Cargando documento...</h1>
+      </div>
+
+      <p class="sheet-narrative" id="descripcionRegistro"></p>
+
+      <dl class="catalog-grid">
+        <div class="catalog-field">
+          <dt>Fecha aproximada</dt>
+          <dd id="fechaRegistro">Sin datar</dd>
+        </div>
+
+        <div class="catalog-field">
+          <dt>Lugar representado</dt>
+          <dd id="lugarRegistro">General Fernández Oro</dd>
+        </div>
+
+        <div class="catalog-field">
+          <dt>Autoría</dt>
+          <dd id="autorRegistro">Autor no identificado</dd>
+        </div>
+
+        <div class="catalog-field">
+          <dt>Aportante</dt>
+          <dd id="aportanteRegistro">Archivo Institucional</dd>
+        </div>
+
+        <div class="catalog-field full-width" id="bloqueReverso" style="display: none;">
+          <dt>Inscripciones al reverso del original</dt>
+          <dd id="reversoRegistro" style="font-style: italic;"></dd>
+        </div>
+      </dl>
+
+      <div class="portraits-section" id="seccionPersonas" style="display: none;">
+        <h2>Personas retratadas</h2>
+        <div class="portraits-list" id="listaPersonas"></div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Archivo Histórico</strong> · 1931</div>
+      <div>Preservando Nuestra Historia</div>
+    </div>
+  </footer>
+
+  <script>
+    // ---- Utilidades de imágenes ----
+    const BACKEND = 'https://archivohistoricofo-back.fi.uncoma.edu.ar';
+    const IMAGEN_RESPALDO = 'estacion-fernandez-oro.jpg';
+
+    // Los navegadores solo pueden mostrar estos formatos (un TIFF aparece como imagen rota)
+    function esImagenWeb(ruta) {
+      return /\.(jpe?g|png|webp|gif|avif)$/i.test(ruta || '');
+    }
+
+    // Arma la URL completa; codifica cada tramo para que espacios, tildes o # no rompan el enlace
+    function normalizarRuta(ruta) {
+      if (!ruta) return IMAGEN_RESPALDO;
+      let limpia = ruta.replace(/\\/g, '/');
+      if (!/^https?:/i.test(limpia)) {
+        if (!limpia.startsWith('uploads/')) limpia = 'uploads/' + limpia;
+        limpia = BACKEND + '/' + limpia.split('/').map(t => encodeURIComponent(t).replace(/'/g, '%27')).join('/');
+      }
+      return limpia;
+    }
+
+    function escaparHtml(texto) {
+      return String(texto ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      if (!id) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      fetch(`https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros/${id}/detalle`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            alert(data.error);
+            window.location.href = "index.html";
+            return;
+          }
+
+          const { registro, archivos, personas } = data;
+
+          const fechaTexto = registro.fecha_aproximada || 'Sin datar';
+          const lugarTexto = registro.lugar_representado || 'General Fernández Oro';
+
+          document.title = `${registro.titulo} · Archivo Histórico`;
+          document.getElementById('codigoRegistro').textContent = `CÓDIGO DE ARCHIVO: ${registro.codigo_ahdgfo || 'S/C'}`;
+          document.getElementById('kickerFecha').textContent = fechaTexto;
+          document.getElementById('kickerLugar').textContent = lugarTexto;
+          document.getElementById('tituloRegistro').textContent = registro.titulo || 'Documento sin título';
+          
+          const descEl = document.getElementById('descripcionRegistro');
+          if (registro.descripcion && registro.descripcion.trim() !== '') {
+            descEl.textContent = registro.descripcion;
+          } else {
+            descEl.style.display = 'none';
+          }
+
+          document.getElementById('fechaRegistro').textContent = fechaTexto;
+          document.getElementById('lugarRegistro').textContent = lugarTexto;
+          document.getElementById('autorRegistro').textContent = registro.autor_fotografia || 'Autor no registrado';
+          document.getElementById('aportanteRegistro').textContent = registro.nombreaportante || 'Fondo Documental AHDGFO';
+
+          if (registro.informacion_reverso && registro.informacion_reverso.trim() !== '') {
+            document.getElementById('bloqueReverso').style.display = 'block';
+            document.getElementById('reversoRegistro').textContent = `"${registro.informacion_reverso}"`;
+          }
+
+          const imgPrincipal = document.getElementById('imagenPrincipal');
+          const thumbsContainer = document.getElementById('miniaturasContainer');
+
+          const imagenes = archivos.filter(a => esImagenWeb(a.ruta_almacenamiento));
+          const marco = document.querySelector('.photo-frame');
+          const aviso = document.getElementById('avisoImagen');
+
+          const mostrarAviso = (texto) => {
+            marco.style.display = 'none';
+            aviso.textContent = texto;
+            aviso.style.display = 'block';
+          };
+
+          imgPrincipal.onerror = () => mostrarAviso('No se pudo cargar la imagen de este registro.');
+
+          if (imagenes.length > 0) {
+            const seleccionarImagen = (arch, index) => {
+              marco.style.display = '';
+              aviso.style.display = 'none';
+              imgPrincipal.src = normalizarRuta(arch.ruta_almacenamiento);
+              document.querySelectorAll('.thumb-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === index);
+              });
+            };
+
+            seleccionarImagen(imagenes[0], 0);
+
+            // Miniaturas: solo imágenes que el navegador puede mostrar (el TIFF original no se incluye)
+            if (imagenes.length > 1) {
+              thumbsContainer.style.display = 'flex';
+              imagenes.forEach((arch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'thumb-btn' + (idx === 0 ? ' active' : '');
+                btn.title = idx === 0 ? 'Anverso' : `Vista ${idx + 1}`;
+                btn.innerHTML = `<img src="${normalizarRuta(arch.ruta_almacenamiento)}" alt="Vista ${idx + 1}">`;
+                btn.onclick = () => seleccionarImagen(arch, idx);
+                thumbsContainer.appendChild(btn);
+              });
+            }
+          } else if (archivos.length > 0) {
+            mostrarAviso('Este registro todavía no tiene una versión web de la imagen. El archivo original se conserva en el archivo histórico.');
+          } else {
+            imgPrincipal.src = IMAGEN_RESPALDO;
+          }
+
+          if (personas && personas.length > 0) {
+            document.getElementById('seccionPersonas').style.display = 'block';
+            const listaPersonas = document.getElementById('listaPersonas');
+
+            personas.forEach(p => {
+              const nombreCompleto = [p.nombre, p.apellido].filter(Boolean).join(' ');
+              const apodoStr = p.apodo ? ` "${p.apodo}"` : '';
+              const notaIdent = p.identificacion_confirmada ? '' : '<span class="portrait-note">(identificación probable)</span>';
+
+              listaPersonas.innerHTML += `
+                <div class="portrait-card">
+                  <span><strong>${escaparHtml(nombreCompleto)}</strong>${escaparHtml(apodoStr)}</span>
+                  ${notaIdent}
+                </div>
+              `;
+            });
+          }
+        })
+        .catch(err => {
+          console.error("Error al cargar el documento:", err);
+          document.getElementById('tituloRegistro').textContent = "No se pudo cargar el registro.";
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial de Cambios - Archivo Histórico</title>
+  <style>
+    :root {
+      --bg-body: #F5F1E8;
+      --bg-surface: #FAF8F4;
+      --text-main: #1F1D1A;
+      --text-muted: #57524A;
+      --accent-primary: #2C2723;
+      --accent-secondary: #7C5832;
+      --border-color: #D4CBBF;
+      --bg-table-stripe: #EFEBE1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-body); color: var(--text-main); line-height: 1.5; }
+    header { background-color: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 0.9rem 5%; }
+    .nav-container { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+    .brand-year { background-color: var(--accent-primary); color: #FAF8F4; font-weight: 700; font-size: 0.85rem; padding: 0.4rem 0.6rem; border: 1px solid var(--accent-secondary); }
+    .brand-title strong { display: block; font-size: 1rem; color: var(--accent-primary); }
+    .brand-title span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; color: var(--accent-secondary); }
+    nav ul { list-style: none; display: flex; gap: 1.25rem; font-size: 0.9rem; align-items: center; flex-wrap: wrap; }
+    nav a { text-decoration: none; color: var(--text-main); font-weight: 500; }
+    nav a:hover, nav a.active { color: var(--accent-secondary); }
+    nav a.active { font-weight: 700; border-bottom: 2px solid var(--accent-secondary); padding-bottom: 2px; }
+    .user-badge { color: var(--accent-secondary); font-weight: 700; font-size: 0.9rem; border-left: 1px solid var(--border-color); padding-left: 1.25rem; }
+    .btn-logout { background: transparent; border: 1px solid var(--accent-secondary); color: var(--accent-secondary); padding: 0.35rem 0.75rem; border-radius: 3px; font-weight: 600; cursor: pointer; font-size: 0.85rem; font-family: inherit; }
+    .btn-logout:hover { background: var(--accent-secondary); color: #FAF8F4; }
+    .container { max-width: 1140px; margin: 2.5rem auto; padding: 0 5%; min-height: 55vh; }
+    .header-section { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+    .page-title h1 { font-size: 1.85rem; color: var(--accent-primary); margin-bottom: 0.25rem; }
+    .page-title p { font-size: 0.95rem; color: var(--text-muted); }
+    .filters { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .filters input, .filters select { padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 3px; font-family: inherit; font-size: 0.9rem; background-color: #FFF; color: var(--text-main); }
+    .filters input:focus, .filters select:focus { outline: none; border-color: var(--accent-secondary); }
+    .table-container { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 4px; overflow-x: auto; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
+    thead { background-color: var(--accent-primary); color: #FAF8F4; }
+    th { padding: 1rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; font-size: 0.82rem; border-right: 1px solid rgba(255, 255, 255, 0.1); }
+    th:last-child { border-right: none; }
+    td { padding: 1rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    tbody tr:nth-child(even) { background-color: var(--bg-table-stripe); }
+    tbody tr:hover { background-color: #E8E2D5; }
+    .col-fecha { white-space: nowrap; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+    .col-usuario { font-weight: 600; color: var(--accent-primary); }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 3px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; }
+    .badge-edit { background-color: #E3D5B8; color: #6B5118; border: 1px solid #D1BD96; }
+    .badge-create { background-color: #D4E3C5; color: #3A5C22; border: 1px solid #B8CFA5; }
+    .badge-delete { background-color: #E8C5C5; color: #7A2828; border: 1px solid #D6A8A8; }
+
+    /* Bloques detallados */
+    .detalle-titulo { font-weight: 600; color: var(--accent-primary); margin-bottom: 0.45rem; }
+    .cambio-detalle {
+      background-color: rgba(255, 255, 255, 0.75);
+      padding: 0.75rem 0.9rem;
+      border-radius: 3px;
+      border-left: 3px solid var(--accent-secondary);
+      font-size: 0.86rem;
+    }
+    .cambio-detalle.create-box { border-left-color: #4B7330; }
+    .cambio-detalle.delete-box { border-left-color: #8B2E2E; }
+    .cambio-item { margin-bottom: 0.4rem; line-height: 1.45; }
+    .cambio-item:last-child { margin-bottom: 0; }
+    .cambio-campo { font-weight: 700; color: var(--accent-primary); margin-right: 0.35rem; }
+    .valor-viejo { color: #8B2E2E; background: #F6E6E6; padding: 1px 5px; border-radius: 2px; text-decoration: line-through; }
+    .valor-nuevo { color: #2F5718; background: #E4F0DA; padding: 1px 5px; border-radius: 2px; font-weight: 600; }
+    .valor-info { color: var(--text-muted); }
+    .arrow { color: var(--text-muted); font-size: 0.82rem; margin: 0 0.4rem; }
+
+    .doc-link { color: var(--accent-secondary); text-decoration: none; font-weight: 700; white-space: nowrap; }
+    .doc-link:hover { text-decoration: underline; }
+    .doc-deleted { display: inline-block; font-size: 0.72rem; background: #E8C5C5; color: #7A2828; padding: 1px 5px; border-radius: 2px; font-weight: 700; margin-top: 3px; }
+
+    footer { background-color: var(--accent-primary); color: #E6DFD3; padding: 2rem 5%; margin-top: 3rem; }
+    .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-year">1931</span>
+        <div class="brand-title">
+          <strong>Archivo Histórico</strong>
+          <span>GENERAL FERNÁNDEZ ORO</span>
+        </div>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="subir-archivo.html">Gestor de Carga</a></li>
+          <li><a href="gestionar.html">Administrar</a></li>
+          <li><a href="historial.html" class="active">Historial</a></li>
+          <li id="navUsuarios" style="display: none;"><a href="usuarios.html">Usuarios</a></li>
+          <li class="user-badge" id="userBadge"></li>
+          <li><button type="button" id="btnLogout" class="btn-logout">Cerrar sesión</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="header-section">
+      <div class="page-title">
+        <h1>Auditoría del Sistema</h1>
+        <p>Registro detallado de cargas, modificaciones y eliminaciones</p>
+      </div>
+      <div class="filters">
+        <input type="text" id="filterSearch" placeholder="Buscar por usuario, código o detalle..." />
+        <select id="filterAction">
+          <option value="TODOS">Todas las acciones</option>
+          <option value="CREACIÓN">Creaciones</option>
+          <option value="EDICIÓN">Ediciones</option>
+          <option value="ELIMINACIÓN">Eliminaciones</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y Hora</th>
+            <th>Usuario</th>
+            <th>Acción</th>
+            <th>Registro Afectado</th>
+            <th>Detalles del Movimiento</th>
+          </tr>
+        </thead>
+        <tbody id="historialBody">
+          <tr><td colspan="5" style="text-align:center;">Cargando historial...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Archivo Histórico</strong> · 1931</div>
+      <div>Preservando Nuestra Historia</div>
+      <div>&copy; 2026 Archivo Histórico</div>
+    </div>
+  </footer>
+
+  <script>
+    const ETIQUETAS_CAMPOS = {
+      titulo: 'Título',
+      descripcion: 'Descripción',
+      lugar_representado: 'Lugar representado',
+      lugar: 'Lugar representado',
+      fecha_aproximada: 'Fecha / Año aproximado',
+      fecha: 'Fecha / Año aproximado',
+      nombreAportante: 'Aportante',
+      aportante: 'Aportante',
+      contacto: 'Contacto del aportante',
+      autor_fotografia: 'Autor de la fotografía',
+      autor: 'Autor de la fotografía',
+      informacion_reverso: 'Información del reverso',
+      palabras_clave: 'Colecciones / Palabras clave',
+      etiquetas: 'Colecciones / Palabras clave',
+      personas_identificadas: 'Personas identificadas',
+      archivos: 'Archivos digitalizados'
+    };
+
+    function formatearNombreCampo(clave) {
+      return ETIQUETAS_CAMPOS[clave] || clave.replace(/_/g, ' ');
+    }
+
+    function escaparHTML(texto) {
+      if (texto === null || texto === undefined) return '';
+      return String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const currentUser = localStorage.getItem('usuario_ahgfo');
+      const currentUserId = localStorage.getItem('id_usuario_ahgfo');
+      const roleCheck = localStorage.getItem('rol_ahgfo');
+
+      if (!currentUser || !currentUserId) {
+        alert("Debes iniciar sesión para acceder al Historial de Auditoría.");
+        window.location.href = "index.html";
+        return;
+      }
+
+      if (roleCheck !== 'super_admin' && roleCheck !== 'administrador') {
+        alert("Acceso denegado: no tienes permisos de administrador.");
+        window.location.href = "index.html";
+        return;
+      }
+
+      document.getElementById('userBadge').textContent = 'Perfil: ' + currentUser;
+      const navUsr = document.getElementById('navUsuarios');
+      if (navUsr) navUsr.style.display = 'inline-block';
+
+      fetch(`https://archivohistoricofo-back.fi.uncoma.edu.ar/api/auditoria?usuario_id=${currentUserId}`)
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById('historialBody');
+          tbody.innerHTML = '';
+
+          if (!Array.isArray(data) || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No hay registros en el historial de auditoría.</td></tr>';
+            return;
+          }
+
+          data.forEach(item => {
+            const fechaObj = new Date(item.fecha_cambio);
+            const fechaFormateada = fechaObj.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }) + 
+                                    '<br>' + fechaObj.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+
+            let badgeClass = 'badge-create';
+            if (item.accion === 'EDICIÓN') badgeClass = 'badge-edit';
+            if (item.accion === 'ELIMINACIÓN') badgeClass = 'badge-delete';
+
+            let detalleObj = {};
+            try {
+              detalleObj = typeof item.detalle_cambio === 'string' 
+                ? JSON.parse(item.detalle_cambio) 
+                : (item.detalle_cambio || {});
+            } catch (e) {
+              detalleObj = { mensaje: String(item.detalle_cambio) };
+            }
+
+            // Columna Registro Afectado
+            let registroHTML = '';
+            const codigoMostrar = item.codigo_ahdgfo || detalleObj.codigo || 'Sin código';
+            if (item.registro_id && item.codigo_ahdgfo) {
+              registroHTML = `<a href="detalle.html?id=${item.registro_id}" class="doc-link">${escaparHTML(codigoMostrar)}</a>`;
+            } else {
+              registroHTML = `
+                <span style="font-weight:700; color:var(--text-muted);">${escaparHTML(codigoMostrar)}</span><br>
+                <span class="doc-deleted">ELIMINADO</span>
+              `;
+            }
+
+            // Columna Detalles del Movimiento
+            let detalleHTML = '';
+
+            if (item.accion === 'CREACIÓN') {
+              const titulo = detalleObj.mensaje || `Se incorporó el registro "${detalleObj.titulo || ''}".`;
+              detalleHTML = `<div class="detalle-titulo">${escaparHTML(titulo)}</div>`;
+              if (detalleObj.resumen) {
+                detalleHTML += `<div class="cambio-detalle create-box">`;
+                for (const [k, v] of Object.entries(detalleObj.resumen)) {
+                  detalleHTML += `
+                    <div class="cambio-item">
+                      <span class="cambio-campo">${escaparHTML(formatearNombreCampo(k))}:</span>
+                      <span class="valor-info">${escaparHTML(v)}</span>
+                    </div>`;
+                }
+                detalleHTML += `</div>`;
+              }
+            } else if (item.accion === 'EDICIÓN') {
+              const titulo = detalleObj.mensaje || 'Se modificó el registro.';
+              const mods = detalleObj.modificaciones || {};
+              const archivosNuevos = detalleObj.archivos_agregados || [];
+              const archivosEliminados = detalleObj.archivos_eliminados || [];
+              const clavesMod = Object.keys(mods);
+
+              detalleHTML = `<div class="detalle-titulo">${escaparHTML(titulo)}</div>`;
+
+              if (clavesMod.length > 0 || archivosNuevos.length > 0 || archivosEliminados.length > 0) {
+                detalleHTML += `<div class="cambio-detalle">`;
+                for (const campo of clavesMod) {
+                  const vals = mods[campo];
+                  detalleHTML += `
+                    <div class="cambio-item">
+                      <span class="cambio-campo">${escaparHTML(formatearNombreCampo(campo))}:</span>
+                      <span class="valor-viejo">${escaparHTML(vals.viejo || 'Vacío')}</span>
+                      <span class="arrow">➔</span>
+                      <span class="valor-nuevo">${escaparHTML(vals.nuevo || 'Vacío')}</span>
+                    </div>`;
+                }
+                if (archivosNuevos.length > 0) {
+                  detalleHTML += `
+                    <div class="cambio-item">
+                      <span class="cambio-campo">Archivos adjuntados:</span>
+                      <span class="valor-nuevo">+ ${escaparHTML(archivosNuevos.join(', '))}</span>
+                    </div>`;
+                }
+                if (archivosEliminados.length > 0) {
+                  detalleHTML += `
+                    <div class="cambio-item">
+                      <span class="cambio-campo">Archivos eliminados:</span>
+                      <span class="valor-viejo">${escaparHTML(archivosEliminados.join(', '))}</span>
+                    </div>`;
+                }
+                detalleHTML += `</div>`;
+              } else {
+                detalleHTML += `<div class="cambio-detalle"><span class="valor-info">Sin cambios detectados en los campos guardados.</span></div>`;
+              }
+            } else if (item.accion === 'ELIMINACIÓN') {
+              const titulo = detalleObj.mensaje || 'Registro eliminado.';
+              detalleHTML = `<div class="detalle-titulo">${escaparHTML(titulo)}</div>`;
+              if (detalleObj.resumen) {
+                detalleHTML += `<div class="cambio-detalle delete-box">`;
+                for (const [k, v] of Object.entries(detalleObj.resumen)) {
+                  detalleHTML += `
+                    <div class="cambio-item">
+                      <span class="cambio-campo">${escaparHTML(formatearNombreCampo(k))}:</span>
+                      <span class="valor-info">${escaparHTML(v)}</span>
+                    </div>`;
+                }
+                detalleHTML += `</div>`;
+              }
+            } else {
+              detalleHTML = escaparHTML(detalleObj.mensaje || JSON.stringify(detalleObj));
+            }
+
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-action', item.accion);
+            tr.innerHTML = `
+              <td class="col-fecha">${fechaFormateada}</td>
+              <td class="col-usuario">${escaparHTML(item.usuario)}</td>
+              <td><span class="badge ${badgeClass}">${escaparHTML(item.accion)}</span></td>
+              <td>${registroHTML}</td>
+              <td>${detalleHTML}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => console.error("Error al cargar historial:", err));
+    });
+
+    document.getElementById('btnLogout').addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    const filterSearch = document.getElementById('filterSearch');
+    const filterAction = document.getElementById('filterAction');
+
+    function filtrarTabla() {
+      const texto = filterSearch.value.toLowerCase().trim();
+      const accion = filterAction.value;
+      const filas = document.querySelectorAll('#historialBody tr');
+
+      filas.forEach(fila => {
+        const contenidoFila = fila.textContent.toLowerCase();
+        const accionFila = fila.getAttribute('data-action');
+        const coincideTexto = contenidoFila.includes(texto);
+        const coincideAccion = (accion === 'TODOS') || (accionFila === accion);
+
+        fila.style.display = (coincideTexto && coincideAccion) ? '' : 'none';
+      });
+    }
+
+    filterSearch.addEventListener('input', filtrarTabla);
+    filterAction.addEventListener('change', filtrarTabla);
+  </script>
+</body>
+</html>

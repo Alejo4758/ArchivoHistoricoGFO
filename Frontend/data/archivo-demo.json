@@ -1,0 +1,115 @@
+{
+  "registros": [
+    {
+      "id": "LUG-0004",
+      "codigo": "AHDGFO-LUG-000004",
+      "tipo": "lugares",
+      "titulo": "Inauguración del Correo Encotel",
+      "descripcion": "Actualmente, el edificio es sede del Concejo Deliberante.",
+      "palabras_clave": [
+        "consejo",
+        "deliberante",
+        "edificio",
+        "lugar",
+        "correo"
+      ],
+      "fecha_inicio": 1983,
+      "fecha_fin": 1983,
+      "expresion_fecha": "1983",
+      "precision_temporal": "año",
+      "certeza_temporal": "cierta",
+      "imagen": "img/7.jpg",
+      "relaciones": [
+        "PER-0003"
+      ]
+    },
+    {
+      "id": "LUG-0005",
+      "codigo": "AHDGFO-LUG-000005",
+      "tipo": "lugares",
+      "titulo": "Primera edificación municipal",
+      "descripcion": "Fotografía del edificio municipal original de GFO. Aunque ha experimentado modificaciones a lo largo del tiempo, conserva su estructura inicial.",
+      "palabras_clave": [
+        "municipal",
+        "municipalidad",
+        "edificio",
+        "lugar"
+      ],
+      "fecha_inicio": 0,
+      "fecha_fin": 0,
+      "expresion_fecha": "-",
+      "precision_temporal": "-",
+      "certeza_temporal": "-",
+      "imagen": "img/8.jpg",
+      "relaciones": [
+        "PER-0003"
+      ]
+    },
+    {
+      "id": "LUG-0006",
+      "codigo": "AHDGFO-LUG-000006",
+      "tipo": "lugares",
+      "titulo": "Parroquia santa Maria Gorretti",
+      "descripcion": "Vista frontal del edificio de la parroquia",
+      "palabras_clave": [
+        "parroquia",
+        "iglesia",
+        "edificio",
+        "lugar"
+      ],
+      "fecha_inicio": 1982,
+      "fecha_fin": 1982,
+      "expresion_fecha": "exacta",
+      "precision_temporal": "año",
+      "certeza_temporal": "aproximada",
+      "imagen": "img/9.jpg",
+      "relaciones": [
+        "PER-0003"
+      ]
+    },
+    {
+      "id": "LUG-0007",
+      "codigo": "AHDGFO-LUG-000007",
+      "tipo": "lugares",
+      "titulo": "Sala de primeros auxilios",
+      "descripcion": "Primera estructura de la Sala de Primeros Auxilios.",
+      "palabras_clave": [
+        "salud",
+        "estructura",
+        "edificio",
+        "lugar"
+      ],
+      "fecha_inicio": 1970,
+      "fecha_fin": 1970,
+      "expresion_fecha": "1970",
+      "precision_temporal": "año",
+      "certeza_temporal": "exacta",
+      "imagen": "img/10.jpg",
+      "relaciones": [
+        "PER-0003"
+      ]
+    },
+    {
+      "id": "EVE-0001",
+      "codigo": "AHDGFO-EVE-000007",
+      "tipo": "acontecimientos",
+      "titulo": "Prácticas sobre escaleras 4 vientos",
+      "descripcion": "Persona subida a escalera 4 vientos, amarrada con 4 vientos",
+      "palabras_clave": [
+        "bomberos",
+        "practicas",
+        "ensayo",
+        "lugar"
+      ],
+      "fecha_inicio": 1995,
+      "fecha_fin": 1995,
+      "expresion_fecha": "5 de noviembre de 1995",
+      "precision_temporal": "año",
+      "certeza_temporal": "exacta",
+      "imagen": "img/11.jpg",
+      "relaciones": [
+        "PER-0003"
+      ]
+    }
+  ]
+}
