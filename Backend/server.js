@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
 const { construirIndice, buscar: buscarEnIndice, destacados: destacadosDelIndice } = require('./busqueda');
+const medios = require('./medios');   // audio y video: formatos, límites y copias para la web
 // sharp se carga recién cuando hace falta, así el servidor arranca aunque todavía no esté instalado
 let _sharp = null;
 function getSharp() {
@@ -21,7 +22,9 @@ const SALT_ROUNDS = 10;
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff')
+}));
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -35,11 +38,41 @@ const storage = multer.diskStorage({
         cb(null, Date.now() + '-' + nombreSeguro);
     }
 });
-const MAX_ARCHIVO_MB = 500;
+// Límites por tipo de archivo (en MB). Se cambian en el .env: MAX_IMAGEN_MB, MAX_AUDIO_MB, MAX_VIDEO_MB
+const LIMITES_MB = medios.limitesMB(process.env);
+const MAX_ARCHIVO_MB = Math.max(...Object.values(LIMITES_MB));   // tope general de multer; cada tipo se revisa aparte
+
 const upload = multer({
     storage: storage,
-    limits: { fileSize: MAX_ARCHIVO_MB * 1024 * 1024 }
+    limits: { fileSize: MAX_ARCHIVO_MB * 1024 * 1024 },
+    // Solo se aceptan imágenes, audio y video: así no se puede subir cualquier cosa al servidor
+    fileFilter: (req, file, cb) => {
+        if (medios.infoFormato(file.originalname)) return cb(null, true);
+        const error = new Error(`El formato de "${file.originalname}" no está permitido. Se aceptan imágenes, audio y video.`);
+        error.codigoHttp = 415;
+        cb(error);
+    }
 });
+
+function sinExtension(ruta) { return ruta.replace(/\.[^./\\]+$/, ''); }
+
+// Borra del disco lo que se subió (y la copia JPG de un TIFF) cuando el registro no se pudo guardar
+function limpiarSubida(req) {
+    for (const file of (req.files || [])) {
+        for (const ruta of [file.path, sinExtension(file.path) + '-access.jpg']) {
+            try { if (ruta && fs.existsSync(ruta)) fs.unlinkSync(ruta); } catch (e) { console.error('No se pudo borrar', ruta, e.message); }
+        }
+    }
+}
+
+// Revisa tamaño y formato de cada archivo según su tipo (imagen, audio o video)
+function revisarSubida(req, res, next) {
+    const problema = medios.validarArchivos(req.files || [], LIMITES_MB);
+    if (!problema) return next();
+    limpiarSubida(req);
+    res.status(problema.codigo).json({ success: false, error: problema.mensaje });
+}
+const subida = [upload.any(), revisarSubida];
 
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
@@ -63,11 +96,20 @@ const esTiff = (file) => /\.tiff?$/i.test(file.originalname) || file.mimetype ==
 
 async function insertarArchivo(client, registroId, file, tipo, formato) {
     const hash = await calcularHashArchivo(file.path);
-    await client.query(`
-        INSERT INTO archivo_digital
-        (registro_id, nombre_archivo, formato, tipo_archivo, hash_sha256, ruta_almacenamiento)
-        VALUES ($1, $2, $3, $4, $5, $6)
-    `, [registroId, file.originalname, formato, tipo, hash, file.path]);
+    try {
+        await client.query(`
+            INSERT INTO archivo_digital
+            (registro_id, nombre_archivo, formato, tipo_archivo, hash_sha256, ruta_almacenamiento)
+            VALUES ($1, $2, $3, $4, $5, $6)
+        `, [registroId, file.originalname, formato, tipo, hash, file.path]);
+    } catch (error) {
+        // 23514 = restricción CHECK, 22001 = texto demasiado largo, 22P02 = valor inválido para un enum
+        if (['23514', '22001', '22P02'].includes(error.code)) {
+            throw new Error(`La base de datos no acepta el formato "${formato}" en archivo_digital. ` +
+                'Hay que ampliar esa restricción (ver "Audio y video" en el README).');
+        }
+        throw error;
+    }
 }
 
 // Genera un JPG liviano (máx. 2000 px de lado) a partir de una imagen grande
@@ -79,22 +121,80 @@ async function generarDerivadoJpg(origenPath, destinoPath) {
         .toFile(destinoPath);
 }
 
-// Si el archivo es TIFF: lo guarda como MASTER y crea automáticamente la copia ACCESS en JPG.
-// Si no: lo guarda tal como lo eligió el usuario.
-async function procesarArchivoSubido(client, registroId, file, tipo, formato) {
-    if (!esTiff(file)) {
-        return insertarArchivo(client, registroId, file, tipo, formato);
+// Qué se hace con cada archivo subido:
+//  - TIFF: se guarda como MASTER y se crea la copia ACCESS en JPG (rápido, dentro de la misma operación).
+//  - Audio y video: se guarda el original y, si el servidor tiene ffmpeg, DESPUÉS de guardar el registro
+//    se crean en segundo plano la copia web (MP4 o M4A) y la portada del video. Convertir un video tarda
+//    minutos, por eso no se hace mientras el usuario espera.
+//  - Cualquier otra imagen: se guarda tal como la eligió el usuario.
+// `pendientesMedios` recibe los archivos de audio/video que quedan para procesar en segundo plano.
+async function procesarArchivoSubido(client, registroId, file, tipo, formato, pendientesMedios = []) {
+    const info = medios.infoFormato(file.originalname);
+    const formatoReal = info ? info.formato : formato;   // el formato sale de la extensión, no de lo que diga el navegador
+
+    if (esTiff(file)) {
+        await insertarArchivo(client, registroId, file, 'master', 'tiff');
+
+        const derivadoPath = file.path.replace(/\.tiff?$/i, '') + '-access.jpg';
+        await generarDerivadoJpg(file.path, derivadoPath);
+
+        return insertarArchivo(client, registroId, {
+            path: derivadoPath,
+            originalname: file.originalname.replace(/\.tiff?$/i, '') + '-access.jpg'
+        }, 'access', 'jpg');
     }
 
-    await insertarArchivo(client, registroId, file, 'master', 'tiff');
+    if (info && info.clase !== 'imagen') {
+        // Un formato que el navegador no reproduce (MOV, AVI, WAV, FLAC…) es siempre el MASTER
+        await insertarArchivo(client, registroId, file, info.web ? tipo : 'master', formatoReal);
+        pendientesMedios.push(file);
+        return;
+    }
 
-    const derivadoPath = file.path.replace(/\.tiff?$/i, '') + '-access.jpg';
-    await generarDerivadoJpg(file.path, derivadoPath);
+    return insertarArchivo(client, registroId, file, tipo, formatoReal);
+}
 
-    await insertarArchivo(client, registroId, {
-        path: derivadoPath,
-        originalname: file.originalname.replace(/\.tiff?$/i, '') + '-access.jpg'
-    }, 'access', 'jpg');
+// Si junto con el video llegó su portada (NOMBRE-poster.jpg, la saca el navegador), el servidor no crea otra
+function marcarPortadasSubidas(pendientes, subidos) {
+    const nombres = new Set(subidos.map(f => f.originalname.toLowerCase()));
+    for (const archivo of pendientes) {
+        archivo.omitirPortada = nombres.has(sinExtension(archivo.originalname).toLowerCase() + '-poster.jpg');
+    }
+}
+
+// ¿Queda algo por convertir o por crear? (solo para avisarle al usuario)
+function hayTrabajoDeMedios(pendientes) {
+    return medios.ffmpegDisponible() &&
+        pendientes.some(f => medios.derivadoPrevisto(f.originalname) || !f.omitirPortada);
+}
+
+// Después de guardar el registro: genera las copias web y las portadas, de a una por vez
+function procesarMediosEnSegundoPlano(registroId, archivos) {
+    if (!archivos.length || !medios.ffmpegDisponible()) return;
+
+    for (const file of archivos) {
+        medios.encolar(async () => {
+            try {
+                const nuevos = await medios.prepararDerivados(file);
+                for (const nuevo of nuevos) {
+                    try {
+                        await insertarArchivo(pool, registroId,
+                            { path: nuevo.ruta, originalname: nuevo.nombre }, nuevo.tipo, nuevo.formato);
+                    } catch (error) {
+                        // por ejemplo, el registro se eliminó mientras se convertía
+                        try { fs.unlinkSync(nuevo.ruta); } catch (_) { /* ya no está */ }
+                        throw error;
+                    }
+                }
+                if (nuevos.length) {
+                    invalidarIndice();
+                    console.log(`Copias web listas para "${file.originalname}": ${nuevos.map(n => n.nombre).join(', ')}`);
+                }
+            } catch (error) {
+                console.error(`No se pudieron generar las copias web de "${file.originalname}":`, error.message);
+            }
+        });
+    }
 }
 
 // ==========================================
@@ -121,6 +221,9 @@ const SQL_INDICE = `
                       CASE WHEN LOWER(ad.tipo_archivo) IN ('access', 'acceso') THEN 1 ELSE 2 END,
                       ad.id
              LIMIT 1) AS imagen,
+           COALESCE((SELECT ARRAY_AGG(DISTINCT LOWER(SUBSTRING(ad.ruta_almacenamiento FROM '\\.([A-Za-z0-9]+)$')))
+                       FROM archivo_digital ad
+                      WHERE ad.registro_id = rd.id), ARRAY[]::text[]) AS extensiones,
            COALESCE((SELECT ARRAY_AGG(pc.termino ORDER BY pc.termino)
                        FROM registro_palabra_clave rpc
                        JOIN palabra_clave pc ON pc.id = rpc.palabra_clave_id
@@ -195,6 +298,15 @@ app.get('/api/destacados', async (req, res) => {
         console.error('Error al obtener destacados:', error);
         res.status(500).json({ error: error.message });
     }
+});
+
+// Datos que necesita el gestor de carga: tamaños máximos, formatos aceptados y si hay ffmpeg
+app.get('/api/config-carga', (req, res) => {
+    res.json({
+        limites_mb: LIMITES_MB,
+        formatos: medios.FORMATOS,
+        conversion_video_audio: medios.ffmpegDisponible()
+    });
 });
 
 // 1. Login con verificación de hash bcrypt
@@ -388,7 +500,7 @@ app.get('/api/registros-gestion', async (req, res) => {
 });
 
 // 7. EDITAR un registro existente de forma completa (solo administradores)
-app.put('/api/registros/:id', upload.any(), async (req, res) => {
+app.put('/api/registros/:id', subida, async (req, res) => {
     const { id } = req.params;
     const { 
         titulo, descripcion, lugar_representado, fecha_aproximada, 
@@ -396,6 +508,7 @@ app.put('/api/registros/:id', upload.any(), async (req, res) => {
         palabras_clave_nuevas, palabras_clave_ids
     } = req.body;
     
+    const pendientesMedios = [];
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
@@ -404,6 +517,7 @@ app.put('/api/registros/:id', upload.any(), async (req, res) => {
         const userRolRes = await client.query('SELECT rol FROM usuario WHERE id = $1', [usuario_id]);
         if (userRolRes.rows.length === 0 || !['super_admin', 'administrador'].includes(userRolRes.rows[0].rol)) {
             await client.query('ROLLBACK');
+            limpiarSubida(req);
             return res.status(403).json({ success: false, error: 'No tienes permisos para editar registros.' });
         }
 
@@ -411,6 +525,7 @@ app.put('/api/registros/:id', upload.any(), async (req, res) => {
         const anteriorRes = await client.query('SELECT * FROM registro_documental WHERE id = $1', [id]);
         if (anteriorRes.rows.length === 0) {
             await client.query('ROLLBACK');
+            limpiarSubida(req);
             return res.status(404).json({ success: false, error: 'Registro no encontrado' });
         }
         const anterior = anteriorRes.rows[0];
@@ -471,7 +586,7 @@ app.put('/api/registros/:id', upload.any(), async (req, res) => {
                 const tipoArchivo = Array.isArray(bodyTipo) ? bodyTipo[i] : bodyTipo;
                 const formatoArchivo = Array.isArray(bodyFormato) ? bodyFormato[i] : bodyFormato;
 
-                await procesarArchivoSubido(client, id, file, tipoArchivo, formatoArchivo);
+                await procesarArchivoSubido(client, id, file, tipoArchivo, formatoArchivo, pendientesMedios);
             }
         }
 
@@ -613,10 +728,13 @@ app.put('/api/registros/:id', upload.any(), async (req, res) => {
 
         await client.query('COMMIT');
         invalidarIndice();
+        marcarPortadasSubidas(pendientesMedios, req.files || []);
+        procesarMediosEnSegundoPlano(id, pendientesMedios);
         res.json({ success: true, message: 'Registro actualizado de forma completa con éxito' });
 
     } catch (error) {
         await client.query('ROLLBACK');
+        limpiarSubida(req);
         console.error("Error al actualizar:", error);
         res.status(500).json({ success: false, error: error.message });
     } finally {
@@ -739,7 +857,8 @@ app.get('/api/coleccion/:id/registros', async (req, res) => {
 });
 
 // 11. CREAR REGISTRO DOCUMENTAL (Gestor de Carga - accesible para cualquier usuario logueado)
-app.post('/api/registros', upload.any(), async (req, res) => {
+app.post('/api/registros', subida, async (req, res) => {
+    const pendientesMedios = [];
     const client = await pool.connect();
     
     try {
@@ -761,7 +880,8 @@ app.post('/api/registros', upload.any(), async (req, res) => {
         ]);
         const registroId = resRegistro.rows[0].id;
 
-        const codigo_AHDGFO = 'AHDGFO-FOT-' + String(registroId).padStart(6, '0');
+        // FOT = fotografía, AUD = audio, VID = video (según el material que se sube)
+        const codigo_AHDGFO = `AHDGFO-${medios.prefijoCodigo(req.files || [])}-` + String(registroId).padStart(6, '0');
 
         await client.query(
             'UPDATE registro_documental SET codigo_AHDGFO = $1 WHERE id = $2',
@@ -777,7 +897,7 @@ app.post('/api/registros', upload.any(), async (req, res) => {
                 const tipoArchivo = Array.isArray(bodyTipo) ? bodyTipo[i] : bodyTipo;
                 const formatoArchivo = Array.isArray(bodyFormato) ? bodyFormato[i] : bodyFormato;
 
-                await procesarArchivoSubido(client, registroId, file, tipoArchivo, formatoArchivo);
+                await procesarArchivoSubido(client, registroId, file, tipoArchivo, formatoArchivo, pendientesMedios);
             }
         }
 
@@ -870,10 +990,13 @@ app.post('/api/registros', upload.any(), async (req, res) => {
 
         await client.query('COMMIT');
         invalidarIndice();
-        res.json({ success: true, codigo: codigo_AHDGFO });
+        marcarPortadasSubidas(pendientesMedios, req.files || []);
+        procesarMediosEnSegundoPlano(registroId, pendientesMedios);
+        res.json({ success: true, codigo: codigo_AHDGFO, id: registroId, procesando_medios: hayTrabajoDeMedios(pendientesMedios) });
 
     } catch (error) {
         await client.query('ROLLBACK');
+        limpiarSubida(req);
         console.error("Error en la inserción:", error);
         res.status(500).json({ success: false, error: error.message });
     } finally {
@@ -889,6 +1012,9 @@ app.use((err, req, res, next) => {
             : err.message;
         return res.status(413).json({ success: false, error: mensaje });
     }
+    if (err && err.codigoHttp) {   // formato no permitido, etc.
+        return res.status(err.codigoHttp).json({ success: false, error: err.message });
+    }
     next(err);
 });
 
@@ -896,6 +1022,6 @@ const PORT = process.env.PORT || 6002;
 const server = app.listen(PORT, '0.0.0.0', () => console.log(`Servidor corriendo en el puerto ${PORT}`));
 
 // Subidas de archivos grandes: por defecto Node corta cualquier pedido que dure más de 5 minutos
-server.requestTimeout = 30 * 60 * 1000;   // 30 min
+server.requestTimeout = 60 * 60 * 1000;   // 60 min (videos en conexiones lentas)
 server.headersTimeout = 60 * 1000;
 server.timeout = 0;

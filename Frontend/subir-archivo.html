@@ -1,399 +1,326 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestor de Carga - Archivo Histórico</title>
-  <style>
-    :root { --bg-body: #F5F1E8; --bg-surface: #FAF8F4; --text-main: #1F1D1A; --text-muted: #57524A; --accent-primary: #2C2723; --accent-secondary: #7C5832; --border-color: #D4CBBF; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.5; }
-    header { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 0.9rem 5%; }
-    .nav-container { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
-    .brand-year { background: var(--accent-primary); color: #FAF8F4; font-weight: 700; font-size: 0.85rem; padding: 0.4rem 0.6rem; border: 1px solid var(--accent-secondary); }
-    .brand-title strong { display: block; font-size: 1rem; color: var(--accent-primary); }
-    .brand-title span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; color: var(--accent-secondary); }
-    nav ul { list-style: none; display: flex; gap: 1.25rem; align-items: center; }
-    nav a { text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 0.9rem; }
-    nav a:hover, nav a.active { color: var(--accent-secondary); }
-    nav a.active { font-weight: 700; border-bottom: 2px solid var(--accent-secondary); padding-bottom: 2px; }
-    .user-badge { color: var(--accent-secondary); font-weight: 700; font-size: 0.9rem; border-left: 1px solid var(--border-color); padding-left: 1.25rem; }
-    .btn-logout { background: transparent; border: 1px solid var(--accent-secondary); color: var(--accent-secondary); padding: 0.35rem 0.75rem; border-radius: 3px; font-weight: 600; cursor: pointer; }
-    .container { max-width: 880px; margin: 2.5rem auto; padding: 0 5%; }
-    .form-header { margin-bottom: 1.75rem; }
-    .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 4px; padding: 1.5rem; margin-bottom: 1.5rem; }
-    .card-title { margin-bottom: 1.25rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-color); }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
-    .field { margin-bottom: 1rem; }
-    label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 0.35rem; }
-    input[type="text"], select, textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: 3px; font-family: inherit; }
-    .btn-add { background: transparent; color: var(--accent-secondary); border: 1px solid var(--accent-secondary); padding: 0.45rem 1rem; border-radius: 3px; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
-    .btn-save { background: var(--accent-primary); color: #FAF8F4; border: none; padding: 0.8rem 2rem; border-radius: 3px; font-weight: 600; cursor: pointer; }
-    .alert-success { display: none; background: #D4E3C5; border: 1px solid #9EB886; color: #2E4B19; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; }
-    .repeatable-item { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px dashed var(--border-color); }
-    .tags-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
-    .tag-chip { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--accent-primary); color: #FAF8F4; padding: 0.3rem 0.65rem; border-radius: 3px; font-size: 0.82rem; }
-  </style>
-</head>
-<body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Cargar un registro · Archivo Histórico Digital</title>
+        <link rel="preload" as="font" href="fonts/Montserrat-VariableFont_wght.woff2" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="css/estilos1.0.3.min.css">
+        <link rel="stylesheet" href="css/estilos.css">
+        <link rel="stylesheet" href="css/gestor.css">
+        <link rel="shortcut icon" href="img/logo-1181.svg" type="image/svg+xml">
+    </head>
+    <body class="g-body">
 
-  <header>
-    <div class="nav-container">
-      <a href="index.html" class="brand">
-        <span class="brand-year">1931</span>
-        <div class="brand-title"><strong>Archivo Histórico</strong><span>GENERAL FERNÁNDEZ ORO</span></div>
-      </a>
-      <nav>
-        <ul>
-          <li><a href="index.html">Inicio</a></li>
-          <li><a href="subir-archivo.html" class="active">Gestor de Carga</a></li>
-          <li id="navGestionar" style="display: none;"><a href="gestionar.html">Administrar</a></li>
-          <li id="navHistorial" style="display: none;"><a href="historial.html">Historial</a></li>
-          <li id="navUsuarios" style="display: none;"><a href="usuarios.html">Usuarios</a></li>
-          <li class="user-badge" id="userBadge"></li>
-          <li><button type="button" id="btnLogout" class="btn-logout">Cerrar sesión</button></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+        <header class="site-header bg-beige-100 py-4">
+            <div class="container flex main-between cross-center">
 
-  <main class="container">
-    <div class="form-header">
-      <h1>Gestor de Carga Documental</h1>
-    </div>
+                <a href="index.html"
+                    class="flex cross-center text-black"
+                    aria-label="Archivo Histórico Digital - Inicio">
 
-    <div class="alert-success" id="alertSuccess">
-      Registro guardado en la base de datos bajo el código <strong id="codigoAHDGFO"></strong>.
-    </div>
+                    <img src="img/logo-1181.svg" alt="" width="52" height="52">
 
-    <form id="formRegistro" enctype="multipart/form-data">
+                    <div class="border-l border-1 py-2 pl-3 ml-3">
+                        <span class="text-14 ls--6 montserrat fw-700 text-brown-800">
+                            ARCHIVO
+                            <span class="text-brown">HISTÓRICO</span>
+                            DIGITAL
+                        </span>
+                    </div>
+                </a>
 
-      <section class="card">
-        <div class="card-title"><h2>Datos de la fotografía</h2></div>
-        
-        <div class="field">
-          <label for="titulo">Título</label>
-          <input type="text" id="titulo" name="titulo" required>
-        </div>
-        
-        <div class="field">
-          <label for="descripcion">Descripción</label>
-          <textarea id="descripcion" name="descripcion"></textarea>
-        </div>
-        
-        <div class="row-3">
-          <div class="field">
-            <label for="nombreAportante">Nombre del Aportante</label>
-            <input type="text" id="nombreAportante" name="nombreAportante">
-          </div>
-          <div class="field">
-            <label for="contacto">Contacto del Aportante</label>
-            <input type="text" id="contacto" name="contacto">
-          </div>
-          <div class="field">
-            <label for="autor_fotografia">Autor de fotografía</label>
-            <input type="text" id="autor_fotografia" name="autor_fotografia">
-          </div>
-        </div>
+                <button
+                    class="menu-toggle"
+                    type="button"
+                    aria-label="Abrir menú"
+                    aria-expanded="false"
+                    aria-controls="main-navigation">
 
-        <div class="row-2">
-          <div class="field">
-            <label for="lugar">Lugar representado</label>
-            <input type="text" id="lugar" name="lugar">
-          </div>
-          <div class="field">
-            <label for="informacion_reverso">Información del reverso</label>
-            <input type="text" id="informacion_reverso" name="informacion_reverso">
-          </div>
-        </div>
+                    <i data-icon="lucide:menu"
+                        class="icon-24"
+                        aria-hidden="true"></i>
+                </button>
 
-        <div class="field" style="max-width: 48%;">
-          <label for="fecha">Fecha aproximada</label>
-          <input type="text" id="fecha" name="fecha" placeholder="Ej: ca. 1975">
-        </div>
-      </section>
+                <nav
+                    id="main-navigation"
+                    class="main-navigation flex gap-5 cross-center text-14 mulish fw-500 text-brown-800"
+                    aria-label="Navegación principal">
 
-      <section class="card">
-        <div class="card-title"><h2>Archivos digitales</h2></div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Los archivos TIFF se guardan como MASTER y el sistema genera automáticamente una copia JPG liviana para mostrar en la web. Los archivos grandes pueden tardar varios minutos en subir.</p>
-        <div id="archivosContainer">
-          <div class="repeatable-item">
-            <div class="row-2">
-              <div class="field">
-                <label>Tipo</label>
-                <select name="tipo[]">
-                  <option value="access">ACCESS</option>
-                  <option value="master">MASTER</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Formato</label>
-                <select name="formato[]">
-                  <option value="jpg">JPG</option>
-                  <option value="png">PNG</option>
-                  <option value="webp">WEBP</option>
-                  <option value="tiff">TIFF</option>
-                </select>
-              </div>
+                    <a href="index.html">Inicio</a>
+                    <a href="index.html#destacados">Destacados</a>
+                    <a href="subir-archivo.html" class="active" aria-current="page">Cargar un registro</a>
+
+                    <div class="user-area relative">
+
+                        <button type="button"
+                            class="login-button is-logged btn text-12 radius-full p-2 text-white bg-transp"
+                            id="userButton"
+                            aria-haspopup="menu"
+                            aria-expanded="false"
+                            aria-label="Menú de usuario">
+
+                            <i data-icon="lucide:user-round"
+                                class="text-brown icon-18 login-icon"
+                                aria-hidden="true"></i>
+
+                            <span class="login-label" id="userLabel"></span>
+                        </button>
+
+                        <div class="user-menu hidden" id="userMenu" role="menu" aria-label="Menú de usuario">
+                            <p class="user-menu-name" id="userMenuName"></p>
+                            <a href="subir-archivo.html" role="menuitem">Cargar un registro</a>
+                            <a href="gestionar.html" role="menuitem" data-solo-admin>Administrar registros</a>
+                            <a href="historial.html" role="menuitem" data-solo-admin>Historial de cambios</a>
+                            <a href="usuarios.html" role="menuitem" data-solo-admin>Usuarios</a>
+                            <button type="button" id="userLogout" role="menuitem">Cerrar sesión</button>
+                        </div>
+
+                    </div>
+
+                </nav>
+
             </div>
-            <div class="field">
-              <label>Seleccionar archivo</label>
-              <input type="file" name="archivo[]">
+        </header>
+
+        <main>
+
+            <section class="g-hero">
+                <div class="container">
+                    <p class="g-crumbs"><a href="index.html">Inicio</a> &rsaquo; Gestor de carga</p>
+                    <p class="g-eyebrow">Gestor de carga</p>
+                    <h1>Cargar un registro</h1>
+                    <p class="g-lead">Sumá fotografías, audios y videos al archivo. Completá lo que sepas: después se puede editar.</p>
+                </div>
+            </section>
+
+            <div class="g-wrap">
+
+                <!-- Aviso de registro guardado -->
+                <div class="g-alert g-alert--ok g-success g-hide" id="alertaExito" role="status" tabindex="-1">
+                    <div>
+                        <p>Registro guardado con el código <strong id="codigoGuardado"></strong>.</p>
+                        <p id="avisoProcesando" class="g-hide">Los videos y audios se están preparando para la web en segundo plano. Pueden tardar unos minutos en poder reproducirse.</p>
+                        <div class="g-alert-actions">
+                            <a class="g-btn g-btn--small g-hide" id="verRegistro" href="#">Ver el registro</a>
+                            <button type="button" class="g-btn g-btn--small g-btn--primary" id="cargarOtro">Cargar otro registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="formRegistro" novalidate>
+                    <div class="g-layout">
+
+                        <div class="g-stack">
+
+                            <!-- 1. ARCHIVOS -->
+                            <section class="g-card" aria-labelledby="tArchivos">
+                                <div class="g-card-head">
+                                    <span class="g-step" aria-hidden="true">1</span>
+                                    <div>
+                                        <h2 id="tArchivos">Archivos</h2>
+                                        <p>Fotografías, audios y videos. Podés elegir varios a la vez.</p>
+                                    </div>
+                                </div>
+
+                                <label class="g-drop" id="zonaSoltar" for="inputArchivos">
+                                    <svg class="g-drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8"/><path d="m8 17 4-4 4 4"/><path d="M20 16.7A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
+                                    <strong>Arrastrá los archivos acá</strong>
+                                    <span>o <u>elegilos desde tu equipo</u></span>
+                                    <span class="g-drop-formats" id="textoFormatos">Imágenes, audio y video</span>
+                                    <input type="file" id="inputArchivos" class="g-sr" multiple>
+                                </label>
+
+                                <div class="g-notices" id="avisosArchivos" aria-live="polite"></div>
+                                <ul class="g-files" id="listaArchivos"></ul>
+                            </section>
+
+                            <!-- 2. DATOS -->
+                            <section class="g-card" aria-labelledby="tDatos">
+                                <div class="g-card-head">
+                                    <span class="g-step" aria-hidden="true">2</span>
+                                    <div>
+                                        <h2 id="tDatos">Datos del registro</h2>
+                                        <p>Lo único obligatorio es el título.</p>
+                                    </div>
+                                </div>
+
+                                <div class="g-field">
+                                    <label class="g-label" for="titulo">Título <span class="g-req" aria-hidden="true">*</span></label>
+                                    <input class="g-input" type="text" id="titulo" name="titulo" required autocomplete="off">
+                                    <p class="g-hint g-hide" id="errorTitulo" style="color:#9b2c1f">Escribí un título para el registro.</p>
+                                </div>
+
+                                <div class="g-field">
+                                    <label class="g-label" for="descripcion">Descripción</label>
+                                    <textarea class="g-textarea" id="descripcion" name="descripcion"></textarea>
+                                </div>
+
+                                <div class="g-row-2">
+                                    <div class="g-field">
+                                        <label class="g-label" for="lugar">Lugar representado</label>
+                                        <input class="g-input" type="text" id="lugar" name="lugar" autocomplete="off">
+                                    </div>
+                                    <div class="g-field">
+                                        <label class="g-label" for="fecha">Fecha aproximada</label>
+                                        <input class="g-input" type="text" id="fecha" name="fecha" placeholder="Ej.: ca. 1975" autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <div class="g-row-3">
+                                    <div class="g-field">
+                                        <label class="g-label" for="nombreAportante">Nombre del aportante</label>
+                                        <input class="g-input" type="text" id="nombreAportante" name="nombreAportante" autocomplete="off">
+                                    </div>
+                                    <div class="g-field">
+                                        <label class="g-label" for="contacto">Contacto del aportante</label>
+                                        <input class="g-input" type="text" id="contacto" name="contacto" autocomplete="off">
+                                    </div>
+                                    <div class="g-field">
+                                        <label class="g-label" for="autor_fotografia">Autor o creador</label>
+                                        <input class="g-input" type="text" id="autor_fotografia" name="autor_fotografia" autocomplete="off">
+                                    </div>
+                                </div>
+                                <p class="g-hint" style="margin-top:-6px">El autor es quien sacó la fotografía o grabó el audio o el video.</p>
+
+                                <div class="g-field" style="margin-top:16px">
+                                    <label class="g-label" for="informacion_reverso">Información del reverso <small>(fotografías impresas)</small></label>
+                                    <input class="g-input" type="text" id="informacion_reverso" name="informacion_reverso" autocomplete="off">
+                                </div>
+                            </section>
+
+                            <!-- 3. PERSONAS -->
+                            <section class="g-card" aria-labelledby="tPersonas">
+                                <div class="g-card-head">
+                                    <span class="g-step" aria-hidden="true">3</span>
+                                    <div>
+                                        <h2 id="tPersonas">Personas identificadas</h2>
+                                        <p>Quienes aparecen, o se escuchan, en el material.</p>
+                                    </div>
+                                </div>
+                                <div id="listaPersonas"></div>
+                                <button type="button" class="g-btn g-btn--small" id="btnAddPersona">+ Añadir persona</button>
+                            </section>
+
+                            <!-- 4. PALABRAS CLAVE -->
+                            <section class="g-card" aria-labelledby="tPalabras">
+                                <div class="g-card-head">
+                                    <span class="g-step" aria-hidden="true">4</span>
+                                    <div>
+                                        <h2 id="tPalabras">Palabras clave</h2>
+                                        <p>Sirven para armar colecciones y para que el registro aparezca en las búsquedas.</p>
+                                    </div>
+                                </div>
+                                <div class="g-kw-add">
+                                    <input class="g-input" type="text" id="palabraNueva" list="palabrasExistentes"
+                                        placeholder="Elegí una existente o escribí una nueva" autocomplete="off" aria-label="Palabra clave">
+                                    <datalist id="palabrasExistentes"></datalist>
+                                    <button type="button" class="g-btn" id="btnAddPalabra">Añadir</button>
+                                </div>
+                                <ul class="g-chips" id="listaPalabras" aria-label="Palabras clave elegidas"></ul>
+                            </section>
+
+                        </div>
+
+                        <!-- RESUMEN Y ENVÍO -->
+                        <aside class="g-summary" aria-label="Resumen de la carga">
+                            <section class="g-card">
+                                <h2>Resumen</h2>
+                                <dl class="g-facts">
+                                    <div><dt>Material</dt><dd id="resMaterial">Sin archivos</dd></div>
+                                    <div><dt>Archivos</dt><dd id="resCantidad">0</dd></div>
+                                    <div><dt>Tamaño total</dt><dd id="resTamano">—</dd></div>
+                                    <div><dt>Código</dt><dd id="resCodigo">Se asigna al guardar</dd></div>
+                                </dl>
+                                <p class="g-note" id="notaSinArchivos">Todavía no agregaste archivos: el registro se guardaría sin material digital.</p>
+
+                                <button type="submit" class="g-btn g-btn--primary g-btn--block" id="btnGuardar" style="margin-top:16px">Guardar registro</button>
+
+                                <div class="g-progress g-hide" id="progreso" aria-live="polite">
+                                    <p class="g-progress-text" id="progresoTexto"></p>
+                                    <div class="g-bar" id="progresoBarra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+                                    <p class="g-progress-sub" id="progresoDetalle"></p>
+                                    <button type="button" class="g-btn g-btn--small" id="btnCancelar">Cancelar subida</button>
+                                </div>
+
+                                <div class="g-alert g-alert--error g-form-error g-hide" id="errorEnvio" role="alert"></div>
+                            </section>
+                        </aside>
+
+                    </div>
+                </form>
+
             </div>
-          </div>
-        </div>
-        <button type="button" class="btn-add" id="btnAddArchivo">Añadir archivo</button>
-      </section>
 
-      <section class="card">
-        <div class="card-title"><h2>Personas identificadas</h2></div>
-        <div id="personasContainer">
-          <div class="repeatable-item">
-            <div class="row-2">
-              <div class="field">
-                <label>Nombre</label>
-                <input type="text" name="nombre[]">
-              </div>
-              <div class="field">
-                <label>Apellido</label>
-                <input type="text" name="apellido[]">
-              </div>
+        </main>
+
+        <footer class="bg-beige-100 py-6 overlay-20">
+
+            <div class="container content grid grid-3 text-center cross-center">
+
+                <div class="flex main-center cross-center">
+
+                    <div>
+                        <img src="img/logo-1181.svg" alt="" width="52" height="52">
+                    </div>
+
+                    <div class="pl-2 text-left montserrat">
+
+                        <p class="border-l border-1 pl-2 fw-600 text-14">
+                            Preservando nuestra<span class="text-brown"> Historia</span>
+                        </p>
+
+                        <p class="ls-1- border-l border-1 pl-2 fw-500 lh-1 text-12 text-black">
+                            <i>Archivo Histórico Digital</i> <img src="img/1-divisor.png" alt="" aria-hidden="true" width="70">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div id="copy">
+
+                    <p class="montserrat fw-600 text-14">
+                        &copy; 2026 AHDGFO
+                    </p>
+
+                    <p class="mulish fw-500 text-12">
+                        General Fernández Oro
+                    </p>
+
+                </div>
+
+                <div class="flex main-center mulish">
+
+                    <a href="#" aria-label="ESRN N.º 14">
+                        <img src="img/1-esrn_14.webp" loading="lazy" decoding="async" alt="ESRN N.º 14" width="52">
+                        <p class="text-12 fw-600 text-black">ESRN 14</p>
+                    </a>
+
+                    <a href="#" aria-label="Universidad Nacional del Comahue" class="mx-5">
+                        <img src="img/2-universidad.webp" loading="lazy" decoding="async" alt="Universidad Nacional del Comahue" width="52">
+                        <p class="text-12 fw-600 text-black">UNCO</p>
+                    </a>
+
+                    <a href="#" aria-label="Municipalidad de General Fernández Oro" class="mr-5">
+                        <img src="img/3-municipio.webp" loading="lazy" decoding="async" alt="Municipalidad de General Fernández Oro" width="52">
+                        <p class="text-12 fw-600 text-black">MUNI</p>
+                    </a>
+
+                    <a href="#" aria-label="Museo">
+                        <img src="img/4-museo.png" loading="lazy" decoding="async" alt="Museo" width="52">
+                        <p class="text-12 fw-600 text-black">MUSEO</p>
+                    </a>
+
+                </div>
+
             </div>
-            <div class="row-2">
-              <div class="field">
-                <label>Apodo</label>
-                <input type="text" name="apodo[]">
-              </div>
-              <div class="field">
-                <label>Identificación</label>
-                <select name="identificacion[]">
-                  <option value="probable">PROBABLE</option>
-                  <option value="confirmada">CONFIRMADA</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button type="button" class="btn-add" id="btnAddPersona">Añadir persona</button>
-      </section>
 
-      <section class="card">
-        <div class="card-title"><h2>Palabras Clave</h2></div>
-        <div class="row-2">
-          <div class="field">
-            <select id="palabra_clave_existente">
-              <option value="">-- Cargar palabras clave desde BD --</option>
-              <option value="nuevo">+ Escribir nueva palabra...</option>
-            </select>
-          </div>
-          <div class="field" id="campo_nueva_palabra" style="display: none;">
-            <input type="text" id="nueva_palabra" placeholder="Escribir aquí...">
-          </div>
-        </div>
-        <div style="display: flex; justify-content: space-between;">
-          <div class="tags-list" id="tagsList"></div>
-          <button type="button" class="btn-add" id="btnAddPalabra" style="margin-top: 0;">Añadir palabra</button>
-        </div>
-      </section>
+        </footer>
 
-      <div style="text-align: right; margin-top: 1.5rem;">
-        <button type="submit" class="btn-save">Guardar registro</button>
-      </div>
+        <script src="js/gbicon.js"></script>
+        <script src="js/coleccion.js"></script>
+        <script type="module" src="js/gestor.js"></script>
 
-      <div id="progresoSubida" style="display: none; margin-top: 1.25rem;">
-        <div id="progresoTexto" style="font-size: 0.92rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 0.4rem;"></div>
-        <div style="height: 12px; background: var(--border-color); border-radius: 6px; overflow: hidden;">
-          <div id="progresoBarra" style="height: 100%; width: 0%; background: var(--accent-secondary); transition: width 0.2s;"></div>
-        </div>
-      </div>
-
-    </form>
-  </main>
-
-  <script>
-    const currentUser = localStorage.getItem('usuario_ahgfo');
-    const currentUserId = localStorage.getItem('id_usuario_ahgfo');
-    const roleCheck = localStorage.getItem('rol_ahgfo');
-
-    if (!currentUser || !currentUserId) {
-      window.location.href = "index.html";
-    } else {
-      document.getElementById('userBadge').textContent = 'Perfil: ' + currentUser;
-      if (roleCheck === 'super_admin' || roleCheck === 'administrador') {
-        const navGest = document.getElementById('navGestionar');
-        const navHist = document.getElementById('navHistorial');
-        const navUsr = document.getElementById('navUsuarios');
-        if (navGest) navGest.style.display = 'inline-block';
-        if (navHist) navHist.style.display = 'inline-block';
-        if (navUsr) navUsr.style.display = 'inline-block';
-      }
-    }
-
-    document.getElementById('btnLogout').addEventListener("click", () => {
-      localStorage.clear();
-      window.location.href = "index.html";
-    });
-
-    document.getElementById('btnAddArchivo').addEventListener('click', () => {
-      const div = document.createElement('div');
-      div.className = 'repeatable-item';
-      div.innerHTML = `
-        <div class="row-2">
-          <div class="field"><label>Tipo</label><select name="tipo[]"><option value="access">ACCESS</option><option value="master">MASTER</option></select></div>
-          <div class="field"><label>Formato</label><select name="formato[]"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option><option value="tiff">TIFF</option></select></div>
-        </div>
-        <div class="field"><label>Seleccionar archivo</label><input type="file" name="archivo[]"></div>`;
-      document.getElementById('archivosContainer').appendChild(div);
-    });
-
-    document.getElementById('btnAddPersona').addEventListener('click', () => {
-      const div = document.createElement('div');
-      div.className = 'repeatable-item';
-      div.innerHTML = `
-        <div class="row-2">
-          <div class="field"><label>Nombre</label><input type="text" name="nombre[]"></div>
-          <div class="field"><label>Apellido</label><input type="text" name="apellido[]"></div>
-        </div>
-        <div class="row-2">
-          <div class="field"><label>Apodo</label><input type="text" name="apodo[]"></div>
-          <div class="field"><label>Identificación</label>
-            <select name="identificacion[]">
-              <option value="probable">PROBABLE</option>
-              <option value="confirmada">CONFIRMADA</option>
-            </select>
-          </div>
-        </div>`;
-      document.getElementById('personasContainer').appendChild(div);
-    });
-
-    let palabrasNuevas = [];
-    let palabrasIDs = [];
-    
-    fetch('https://archivohistoricofo-back.fi.uncoma.edu.ar/api/palabras-clave')
-      .then(res => res.json())
-      .then(data => {
-        const select = document.getElementById('palabra_clave_existente');
-        select.innerHTML = '<option value="">-- Elegir palabra clave --</option>';
-        data.forEach(item => {
-          select.innerHTML += `<option value="${item.id}" data-text="${item.termino}">${item.termino}</option>`;
-        });
-        select.innerHTML += '<option value="nuevo">+ Agregar nueva palabra...</option>';
-      });
-
-    document.getElementById('palabra_clave_existente').addEventListener('change', function () {
-      document.getElementById('campo_nueva_palabra').style.display = (this.value === 'nuevo') ? 'block' : 'none';
-    });
-
-    document.getElementById('btnAddPalabra').addEventListener('click', () => {
-      const select = document.getElementById('palabra_clave_existente');
-      const input = document.getElementById('nueva_palabra');
-      const tagsList = document.getElementById('tagsList');
-      
-      let nombre = "";
-      if (select.value === 'nuevo' && input.value.trim()) {
-        nombre = input.value.trim();
-        palabrasNuevas.push(nombre);
-      } else if (select.value && select.value !== 'nuevo') {
-        const opcionElegida = select.options[select.selectedIndex];
-        nombre = opcionElegida.getAttribute('data-text');
-        palabrasIDs.push(select.value);
-      }
-
-      if (nombre) {
-        tagsList.innerHTML += `<span class="tag-chip">${nombre}</span>`;
-        select.value = '';
-        input.value = '';
-        document.getElementById('campo_nueva_palabra').style.display = 'none';
-      }
-    });
-
-    function mostrarProgreso(texto, porcentaje) {
-      const caja = document.getElementById('progresoSubida');
-      const recienMostrada = caja.style.display !== 'block';
-      caja.style.display = 'block';
-      // Al empezar, se desplaza la pantalla para que la barra quede a la vista
-      if (recienMostrada) caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      document.getElementById('progresoTexto').textContent = texto;
-      document.getElementById('progresoBarra').style.width = porcentaje + '%';
-    }
-    function ocultarProgreso() {
-      document.getElementById('progresoSubida').style.display = 'none';
-    }
-
-    document.getElementById('formRegistro').addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      const form = this;
-      const btn = form.querySelector('.btn-save');
-      const textoOriginal = btn.textContent;
-      const restaurarBoton = () => { btn.disabled = false; btn.textContent = textoOriginal; ocultarProgreso(); };
-
-      const formData = new FormData(form);
-      formData.append('id_usuario', currentUserId);
-
-      palabrasIDs.forEach(id => formData.append('palabras_clave_ids[]', id));
-      palabrasNuevas.forEach(term => formData.append('palabras_clave_nuevas[]', term));
-
-      // Evita envíos duplicados mientras se sube
-      btn.disabled = true;
-      btn.textContent = 'Subiendo… 0%';
-      mostrarProgreso('Subiendo archivos… 0%', 0);
-
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', 'https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros');
-      xhr.timeout = 0; // sin límite de tiempo en el navegador
-
-      xhr.upload.onprogress = (ev) => {
-        if (ev.lengthComputable) {
-          const pct = Math.round(ev.loaded / ev.total * 100);
-          btn.textContent = 'Subiendo… ' + pct + '%';
-          mostrarProgreso('Subiendo archivos… ' + pct + '%', pct);
-        }
-      };
-
-      // Cuando termina la subida, el servidor todavía procesa las imágenes
-      xhr.upload.onload = () => {
-        btn.textContent = 'Procesando imágenes…';
-        mostrarProgreso('Subida completa. El servidor está procesando las imágenes, puede tardar unos segundos…', 100);
-      };
-
-      xhr.onload = () => {
-        restaurarBoton();
-
-        let data;
-        try {
-          data = JSON.parse(xhr.responseText);
-        } catch (err) {
-          alert('Respuesta inesperada del servidor (HTTP ' + xhr.status + '). Es posible que el archivo supere el límite permitido.');
-          return;
-        }
-
-        if (data.success) {
-          document.getElementById('codigoAHDGFO').textContent = data.codigo;
-          document.getElementById('alertSuccess').style.display = 'block';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-
-          form.reset();
-          document.getElementById('tagsList').innerHTML = '';
-          palabrasNuevas = [];
-          palabrasIDs = [];
-
-          document.querySelectorAll('#archivosContainer .repeatable-item:not(:first-child)').forEach(el => el.remove());
-          document.querySelectorAll('#personasContainer .repeatable-item:not(:first-child)').forEach(el => el.remove());
-        } else {
-          alert('Error de guardado: ' + data.error);
-        }
-      };
-
-      xhr.onerror = () => {
-        restaurarBoton();
-        alert('Falla de conexión con el servidor. ¿Está ejecutándose?');
-      };
-
-      xhr.send(formData);
-    });
-  </script>
-</body>
+    </body>
 </html>

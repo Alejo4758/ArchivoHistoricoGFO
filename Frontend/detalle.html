@@ -173,6 +173,17 @@
       font-style: italic;
     }
 
+    /* Audio y video */
+    .media-section { display: grid; gap: 1.25rem; margin-bottom: 2.25rem; }
+    .media-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); }
+    .media-card.is-audio { padding: 1rem 1.25rem; }
+    .media-card video { display: block; width: 100%; max-height: 520px; background: #000; border-radius: 2px; }
+    .media-card audio { display: block; width: 100%; }
+    .media-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-secondary); margin: 0.1rem 0 0.6rem 2px; overflow-wrap: anywhere; }
+    .media-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0.7rem 0 0.1rem 2px; font-size: 0.85rem; }
+    .media-links a { color: var(--accent-secondary); font-weight: 600; }
+    .media-aviso { border: 1px dashed var(--border-color); border-radius: 3px; padding: 1.5rem 1.25rem; color: var(--text-muted); font-style: italic; text-align: center; }
+
     footer { background: var(--accent-primary); color: #E6DFD3; padding: 2rem 5%; }
     .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
 
@@ -214,6 +225,9 @@
       <div class="thumbs-row" id="miniaturasContainer" style="display: none;"></div>
       <p class="photo-aviso" id="avisoImagen" style="display: none;"></p>
     </section>
+
+    <!-- Audio y video -->
+    <section class="media-section" id="seccionMedios" style="display: none;"></section>
 
     <!-- Cédula Documental -->
     <article class="document-sheet">
@@ -271,7 +285,7 @@
 
   <script>
     // ---- Utilidades de imágenes ----
-    const BACKEND = 'https://archivohistoricofo-back.fi.uncoma.edu.ar';
+    const BACKEND = (window.AH_BACKEND || 'https://archivohistoricofo-back.fi.uncoma.edu.ar').replace(/\/+$/, '');
     const IMAGEN_RESPALDO = 'estacion-fernandez-oro.jpg';
 
     // Los navegadores solo pueden mostrar estos formatos (un TIFF aparece como imagen rota)
@@ -294,6 +308,91 @@
       return String(texto ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    // ---- Audio y video ----
+    const extension = nombre => (/\.([a-z0-9]+)$/i.exec(nombre || '') || [, ''])[1].toLowerCase();
+    const EXT_VIDEO = ['mp4', 'm4v', 'webm', 'mov', 'avi', 'mkv', 'mpg', 'mpeg', 'ogv', 'wmv'];
+    const EXT_AUDIO = ['mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'wav', 'flac', 'aif', 'aiff'];
+    const WEB_VIDEO = ['mp4', 'm4v', 'webm'];
+    const WEB_AUDIO = ['mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'wav'];
+
+    // "entrevista-access.m4a" y "entrevista.wav" son versiones del mismo audio
+    const claveBase = nombre => String(nombre || '').replace(/\.[^.]+$/, '').replace(/-(access|poster)$/i, '').toLowerCase();
+
+    function agruparMedios(archivos) {
+      const armar = (extensiones, extensionesWeb, conPortada) => {
+        const grupos = new Map();
+        archivos.filter(a => extensiones.includes(extension(a.nombre_archivo))).forEach(a => {
+          const clave = claveBase(a.nombre_archivo);
+          if (!grupos.has(clave)) grupos.set(clave, []);
+          grupos.get(clave).push(a);
+        });
+        return [...grupos.entries()].map(([clave, lista]) => {
+          const esWeb = a => extensionesWeb.includes(extension(a.nombre_archivo));
+          const original = lista.find(a => (a.tipo_archivo || '').toLowerCase() === 'master') || lista[0];
+          const web = lista.find(a => esWeb(a) && (a.tipo_archivo || '').toLowerCase() !== 'master')
+                   || lista.find(esWeb) || null;
+          const portada = conPortada ? archivos.find(a => String(a.nombre_archivo || '').toLowerCase() === clave + '-poster.jpg') : null;
+          return { original, web, portada, nombre: original.nombre_archivo };
+        });
+      };
+      return { videos: armar(EXT_VIDEO, WEB_VIDEO, true), audios: armar(EXT_AUDIO, WEB_AUDIO, false) };
+    }
+
+    function crear(etiqueta, clase, texto) {
+      const nodo = document.createElement(etiqueta);
+      if (clase) nodo.className = clase;
+      if (texto != null) nodo.textContent = texto;
+      return nodo;
+    }
+
+    function enlace(texto, archivo) {
+      const a = crear('a', '', texto);
+      a.href = normalizarRuta(archivo.ruta_almacenamiento);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return a;
+    }
+
+    function tarjetaMedio(tipo, item) {
+      const esVideo = tipo === 'video';
+      const tarjeta = crear('div', 'media-card' + (esVideo ? '' : ' is-audio'));
+      tarjeta.append(crear('p', 'media-title', (esVideo ? 'Video · ' : 'Audio · ') + item.nombre));
+
+      const aviso = () => crear('p', 'media-aviso',
+        `Este ${esVideo ? 'video' : 'audio'} todavía no tiene una versión que se pueda reproducir en el navegador. ` +
+        'Si se acaba de cargar, puede estar procesándose: probá de nuevo en unos minutos. Mientras tanto se puede descargar el original.');
+
+      // Si no hay copia web se intenta con el original (muchos navegadores reproducen MOV con H.264)
+      const fuente = item.web || item.original;
+      const reproductor = crear(esVideo ? 'video' : 'audio');
+      reproductor.controls = true;
+      reproductor.preload = 'metadata';
+      if (esVideo) {
+        reproductor.setAttribute('playsinline', '');
+        if (item.portada) reproductor.poster = normalizarRuta(item.portada.ruta_almacenamiento);
+      }
+      reproductor.addEventListener('error', () => reproductor.replaceWith(aviso()));
+      reproductor.src = normalizarRuta(fuente.ruta_almacenamiento);
+      tarjeta.append(reproductor);
+
+      const enlaces = crear('div', 'media-links');
+      enlaces.append(enlace('Descargar el original', item.original));
+      if (item.web && item.web.id !== item.original.id) enlaces.append(enlace('Descargar la versión web', item.web));
+      tarjeta.append(enlaces);
+      return tarjeta;
+    }
+
+    function pintarMedios(medios) {
+      const seccion = document.getElementById('seccionMedios');
+      const tarjetas = [
+        ...medios.videos.map(v => tarjetaMedio('video', v)),
+        ...medios.audios.map(a => tarjetaMedio('audio', a))
+      ];
+      if (!tarjetas.length) return;
+      seccion.replaceChildren(...tarjetas);
+      seccion.style.display = 'grid';
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const id = params.get('id');
@@ -303,7 +402,7 @@
         return;
       }
 
-      fetch(`https://archivohistoricofo-back.fi.uncoma.edu.ar/api/registros/${id}/detalle`)
+      fetch(`${BACKEND}/api/registros/${id}/detalle`)
         .then(res => res.json())
         .then(data => {
           if (data.error) {
@@ -343,7 +442,11 @@
           const imgPrincipal = document.getElementById('imagenPrincipal');
           const thumbsContainer = document.getElementById('miniaturasContainer');
 
-          const imagenes = archivos.filter(a => esImagenWeb(a.ruta_almacenamiento));
+          // Las portadas que el sistema genera para los videos se usan como póster, no como fotografías
+          const medios = agruparMedios(archivos);
+          const idsPortadas = new Set(medios.videos.map(v => v.portada && v.portada.id).filter(Boolean));
+          const hayMedios = medios.videos.length + medios.audios.length > 0;
+          const imagenes = archivos.filter(a => esImagenWeb(a.ruta_almacenamiento) && !idsPortadas.has(a.id));
           const marco = document.querySelector('.photo-frame');
           const aviso = document.getElementById('avisoImagen');
 
@@ -380,11 +483,15 @@
                 thumbsContainer.appendChild(btn);
               });
             }
+          } else if (hayMedios) {
+            document.querySelector('.photo-showcase').style.display = 'none';   // solo audio o video: no hay fotografía
           } else if (archivos.length > 0) {
             mostrarAviso('Este registro todavía no tiene una versión web de la imagen. El archivo original se conserva en el archivo histórico.');
           } else {
             imgPrincipal.src = IMAGEN_RESPALDO;
           }
+
+          pintarMedios(medios);
 
           if (personas && personas.length > 0) {
             document.getElementById('seccionPersonas').style.display = 'block';

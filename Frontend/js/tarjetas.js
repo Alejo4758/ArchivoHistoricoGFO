@@ -7,6 +7,17 @@ export const cardsAPI = (() => {
   const { categoryLabels, categoryIcons } = config;
   const { escapeHTML, iconHTML, recordDate, detailUrl } = utils;
   const FALLBACK = escapeHTML(config.fallbackImage);
+  // Los registros con video o audio se muestran como tales (aunque la categoría sea "fotografías")
+  const MEDIOS = Object.freeze({ video: { label: "Video", icon: "video" }, audio: { label: "Audio", icon: "music" } });
+
+  function tipoVisual(record) {
+    const type = record.tipo || "documentos";
+    const medio = MEDIOS[record.medio];
+    return {
+      icon: medio?.icon || categoryIcons[type] || "archive",
+      label: medio?.label || categoryLabels[type] || "Registro"
+    };
+  }
 
   function imageHTML(record, placeholder) {
     return record.imagen
@@ -15,9 +26,7 @@ export const cardsAPI = (() => {
   }
 
   function preview(record) {
-    const type = record.tipo || "documentos";
-    const icon = categoryIcons[type] || "archive";
-    const label = categoryLabels[type] || "Registro";
+    const { icon, label } = tipoVisual(record);
     const image = imageHTML(record, () =>
       `<div class="search-preview-placeholder">${iconHTML(icon)}</div>`);
     const date = recordDate(record);
@@ -32,8 +41,7 @@ export const cardsAPI = (() => {
   }
 
   function featured(record) {
-    const type = record.tipo || "documentos";
-    const icon = categoryIcons[type] || "archive";
+    const { icon } = tipoVisual(record);
     const image = imageHTML(record, () =>
       `<span class="featured-card-placeholder">${iconHTML(icon)}</span>`);
     return `<button type="button" class="featured-card" data-record-id="${escapeHTML(record.id)}" data-detalle="${escapeHTML(record.registro_id || record.id)}">

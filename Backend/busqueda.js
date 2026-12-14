@@ -30,6 +30,17 @@ function rutaImagenWeb(ruta) {
     return String(ruta).replace(/\\/g, '/');
 }
 
+// Qué tipo de material tiene el registro (para mostrar "Video" o "Audio" en las tarjetas)
+const EXT_VIDEO = new Set(['mp4', 'm4v', 'webm', 'mov', 'avi', 'mkv', 'mpg', 'mpeg', 'ogv', 'wmv']);
+const EXT_AUDIO = new Set(['mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'wav', 'flac', 'aif', 'aiff']);
+
+function medioDe(extensiones) {
+    const lista = Array.isArray(extensiones) ? extensiones : [];
+    if (lista.some((e) => EXT_VIDEO.has(e))) return 'video';
+    if (lista.some((e) => EXT_AUDIO.has(e))) return 'audio';
+    return null;
+}
+
 function nombreCompleto(persona) {
     return [persona.nombre, persona.apellido].filter(Boolean).join(' ').trim();
 }
@@ -51,6 +62,7 @@ function construirIndice(filas) {
             lugar: fila.lugar || '',
             fecha: fila.fecha || '',
             imagen: rutaImagenWeb(fila.imagen),
+            medio: medioDe(fila.extensiones),
             palabras_clave: palabras,
             personas,
             fecha_inicio: anios ? anios.inicio : null,
@@ -82,6 +94,7 @@ function aResultado(registro, tipo, extra = {}) {
         fecha_fin: registro.fecha_fin,
         expresion_fecha: registro.fecha || null,
         imagen: registro.imagen,
+        medio: registro.medio,
         ...extra
     };
 }
