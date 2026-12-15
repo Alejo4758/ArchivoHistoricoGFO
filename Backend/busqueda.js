@@ -51,7 +51,14 @@ function construirIndice(filas) {
         const anios = extraerAnios(fila.fecha);
         const palabras = Array.isArray(fila.palabras_clave) ? fila.palabras_clave : [];
         const personas = (Array.isArray(fila.personas) ? fila.personas : [])
-            .map((p) => ({ nombre: nombreCompleto(p), apodo: p.apodo || '', confirmada: !!p.confirmada }))
+            .map((p) => ({
+                nombre: nombreCompleto(p),
+                apodo: p.apodo || '',
+                confirmada: !!p.confirmada,
+                // nombre y apellido por separado: los usa el directorio de personas (personas.js)
+                nombre_pila: String(p.nombre ?? '').trim(),
+                apellido: String(p.apellido ?? '').trim()
+            }))
             .filter((p) => p.nombre || p.apodo);
 
         return {
@@ -203,4 +210,4 @@ function destacados(indice, cantidad = 3) {
         .map((registro) => aResultado(registro, 'fotografias'));
 }
 
-module.exports = { construirIndice, buscar, destacados, normalizar, extraerAnios, rutaImagenWeb, CATEGORIAS };
+module.exports = { construirIndice, buscar, destacados, normalizar, extraerAnios, rutaImagenWeb, aResultado, CATEGORIAS };

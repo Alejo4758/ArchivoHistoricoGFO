@@ -67,5 +67,5 @@ export const cardsAPI = (() => {
     abrir(tarjeta);
   });
 
-  return Object.freeze({ preview, featured });
+  return Object.freeze({ preview, featured, tipoVisual });
 })();

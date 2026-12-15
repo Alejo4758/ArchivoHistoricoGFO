@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
 const { construirIndice, buscar: buscarEnIndice, destacados: destacadosDelIndice } = require('./busqueda');
+const directorio = require('./personas');   // directorio de personas (agrupa por nombre)
 const medios = require('./medios');   // audio y video: formatos, límites y copias para la web
 // sharp se carga recién cuando hace falta, así el servidor arranca aunque todavía no esté instalado
 let _sharp = null;
@@ -296,6 +297,36 @@ app.get('/api/destacados', async (req, res) => {
         res.json(destacadosDelIndice(indice, req.query.limite));
     } catch (error) {
         console.error('Error al obtener destacados:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Directorio de personas: /api/personas?q=perez&letra=P&orden=apellido|registros&pagina=1&limite=24
+app.get('/api/personas', async (req, res) => {
+    try {
+        const indice = await obtenerIndice();
+        res.json(directorio.listarPersonas(indice, {
+            q: String(req.query.q ?? ''),
+            letra: String(req.query.letra ?? ''),
+            orden: String(req.query.orden ?? 'apellido'),
+            pagina: req.query.pagina,
+            limite: req.query.limite
+        }));
+    } catch (error) {
+        console.error('Error al listar personas:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Ficha de una persona: sus datos y los registros donde aparece
+app.get('/api/personas/:clave', async (req, res) => {
+    try {
+        const indice = await obtenerIndice();
+        const ficha = directorio.fichaPersona(indice, req.params.clave);
+        if (!ficha) return res.status(404).json({ error: 'No encontramos a esa persona.' });
+        res.json(ficha);
+    } catch (error) {
+        console.error('Error al obtener la persona:', error);
         res.status(500).json({ error: error.message });
     }
 });
