@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Testimonios · Archivo Histórico Digital</title>
+        <meta name="description" content="Testimonios en audio y video del Archivo Histórico Digital de General Fernández Oro: voces y escenas de la memoria de la ciudad.">
+        <link rel="preload" as="font" href="fonts/Montserrat-VariableFont_wght.woff2" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="css/estilos1.0.3.min.css">
+        <link rel="stylesheet" href="css/estilos.css">
+        <link rel="stylesheet" href="css/personas.css">
+        <link rel="shortcut icon" href="img/logo-1181.svg" type="image/svg+xml">
+    </head>
+    <body class="p-body">
+
+        <header class="site-header bg-beige-100 py-4">
+            <div class="container flex main-between cross-center">
+
+                <a href="index.html"
+                    class="flex cross-center text-black"
+                    aria-label="Archivo Histórico Digital - Inicio">
+
+                    <img src="img/logo-1181.svg" alt="" width="52" height="52">
+
+                    <div class="border-l border-1 py-2 pl-3 ml-3">
+                        <span class="text-14 ls--6 montserrat fw-700 text-brown-800">
+                            ARCHIVO
+                            <span class="text-brown">HISTÓRICO</span>
+                            DIGITAL
+                        </span>
+                    </div>
+                </a>
+
+                <button
+                    class="menu-toggle"
+                    type="button"
+                    aria-label="Abrir menú"
+                    aria-expanded="false"
+                    aria-controls="main-navigation">
+
+                    <i data-icon="lucide:menu"
+                        class="icon-24"
+                        aria-hidden="true"></i>
+                </button>
+
+                <nav
+                    id="main-navigation"
+                    class="main-navigation flex gap-5 cross-center text-14 mulish fw-500 text-brown-800"
+                    aria-label="Navegación principal">
+
+                    <a href="index.html">Inicio</a>
+                    <a href="index.html#destacados">Destacados</a>
+                    <a href="personas.html">Personas</a>
+                    <a href="lugares.html">Lugares</a>
+                    <a href="testimonios.html" class="active" aria-current="page">Testimonios</a>
+                    <a href="cronologia.html">Cronología</a>
+
+                    <div class="user-area relative">
+
+                        <button type="button"
+                            class="login-button btn text-12 radius-full p-2 text-white bg-transp"
+                            aria-label="Iniciar sesión">
+
+                            <i data-icon="lucide:user-round"
+                                class="text-brown icon-18 login-icon"
+                                aria-hidden="true"></i>
+
+                            <span class="login-label">Iniciar sesión</span>
+                        </button>
+
+                        <div class="user-menu hidden" id="userMenu" role="menu" aria-label="Menú de usuario">
+                            <p class="user-menu-name" id="userMenuName"></p>
+                            <a href="subir-archivo.html" role="menuitem">Cargar un registro</a>
+                            <a href="gestionar.html" role="menuitem" data-solo-admin>Administrar registros</a>
+                            <a href="historial.html" role="menuitem" data-solo-admin>Historial de cambios</a>
+                            <a href="usuarios.html" role="menuitem" data-solo-admin>Usuarios</a>
+                            <button type="button" id="userLogout" role="menuitem">Cerrar sesión</button>
+                        </div>
+
+                    </div>
+
+                </nav>
+
+            </div>
+        </header>
+
+        <main>
+
+            <section class="p-hero">
+                <div class="container">
+                    <p class="p-crumbs"><a href="index.html">Inicio</a> &rsaquo; Testimonios</p>
+                    <p class="p-eyebrow">Voces y memoria</p>
+                    <h1>Testimonios del archivo</h1>
+                    <p class="p-lead">Audios y videos con las voces y las escenas de quienes vivieron la historia de General Fernández Oro. Elegí uno para escucharlo o verlo.</p>
+                    <p class="p-stats" id="tStats" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <div class="p-wrap">
+
+                <form class="p-toolbar" id="pForm" role="search" autocomplete="off">
+                    <label class="p-search" for="pBuscar">
+                        <span class="p-sr">Buscar un testimonio</span>
+                        <span data-icon="lucide:search" aria-hidden="true"></span>
+                        <input type="search" id="pBuscar" name="q" placeholder="Buscar por título, persona, lugar o tema…" maxlength="80" spellcheck="false">
+                    </label>
+
+                    <label class="p-order" for="pOrden">
+                        <span>Ordenar por</span>
+                        <select id="pOrden" name="orden">
+                            <option value="recientes">Agregados recientemente</option>
+                            <option value="antiguos">Más antiguos primero</option>
+                            <option value="titulo">Título (A–Z)</option>
+                        </select>
+                    </label>
+                </form>
+
+                <div class="t-tabs" id="tPestanias" role="group" aria-label="Tipo de testimonio"></div>
+
+                <p class="p-count" id="pCuenta" aria-live="polite"></p>
+
+                <div class="p-regs" id="pGrilla" aria-busy="true"></div>
+
+                <nav class="p-pager p-hide" id="pPaginas" aria-label="Páginas de testimonios">
+                    <button type="button" class="p-btn" id="pAnterior">
+                        <span data-icon="lucide:chevron-left" aria-hidden="true"></span>Anterior
+                    </button>
+                    <span class="p-pager-info" id="pPaginaInfo"></span>
+                    <button type="button" class="p-btn" id="pSiguiente">
+                        Siguiente<span data-icon="lucide:chevron-right" aria-hidden="true"></span>
+                    </button>
+                </nav>
+
+            </div>
+
+        </main>
+
+        <footer class="bg-beige-100 py-6 overlay-20">
+
+            <div class="container content grid grid-3 text-center cross-center">
+
+                <div class="flex main-center cross-center">
+
+                    <div>
+                        <img src="img/logo-1181.svg" alt="" width="52" height="52">
+                    </div>
+
+                    <div class="pl-2 text-left montserrat">
+
+                        <p class="border-l border-1 pl-2 fw-600 text-14">
+                            Preservando nuestra<span class="text-brown"> Historia</span>
+                        </p>
+
+                        <p class="ls-1- border-l border-1 pl-2 fw-500 lh-1 text-12 text-black">
+                            <i>Archivo Histórico Digital</i> <img src="img/1-divisor.png" alt="" aria-hidden="true" width="70">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div id="copy">
+
+                    <p class="montserrat fw-600 text-14">
+                        &copy; 2026 AHDGFO
+                    </p>
+
+                    <p class="mulish fw-500 text-12">
+                        General Fernández Oro
+                    </p>
+
+                </div>
+
+                <div class="flex main-center mulish">
+
+                    <a href="#" aria-label="ESRN N.º 14">
+                        <img src="img/1-esrn_14.webp" loading="lazy" decoding="async" alt="ESRN N.º 14" width="52">
+                        <p class="text-12 fw-600 text-black">ESRN 14</p>
+                    </a>
+
+                    <a href="#" aria-label="Universidad Nacional del Comahue" class="mx-5">
+                        <img src="img/2-universidad.webp" loading="lazy" decoding="async" alt="Universidad Nacional del Comahue" width="52">
+                        <p class="text-12 fw-600 text-black">UNCO</p>
+                    </a>
+
+                    <a href="#" aria-label="Municipalidad de General Fernández Oro" class="mr-5">
+                        <img src="img/3-municipio.webp" loading="lazy" decoding="async" alt="Municipalidad de General Fernández Oro" width="52">
+                        <p class="text-12 fw-600 text-black">MUNI</p>
+                    </a>
+
+                    <a href="#" aria-label="Museo">
+                        <img src="img/4-museo.png" loading="lazy" decoding="async" alt="Museo" width="52">
+                        <p class="text-12 fw-600 text-black">MUSEO</p>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </footer>
+
+        <!-- INICIO DE SESIÓN -->
+        <div class="ah-modal hidden" id="loginModal">
+            <div class="ah-modal-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+                <button type="button" class="ah-modal-close" data-cerrar-login aria-label="Cerrar">
+                    <span data-icon="lucide:x" aria-hidden="true"></span>
+                </button>
+                <h2 id="loginTitle" class="ah-modal-title">Iniciar sesión</h2>
+                <p class="ah-modal-text">Ingresá con tu usuario para cargar y administrar registros del archivo.</p>
+
+                <form id="loginForm" novalidate>
+                    <label class="ah-field" for="loginUser">
+                        <span>Usuario</span>
+                        <input type="text" id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false">
+                    </label>
+                    <label class="ah-field" for="loginPass">
+                        <span>Contraseña</span>
+                        <input type="password" id="loginPass" autocomplete="current-password">
+                    </label>
+                    <p class="ah-modal-error hidden" id="loginError" role="alert"></p>
+                    <button type="submit" class="ah-modal-submit" id="loginSubmit">Ingresar</button>
+                </form>
+            </div>
+        </div>
+
+        <script src="js/gbicon.js"></script>
+        <script src="js/coleccion.js"></script>
+        <script type="module" src="js/testimonios.js"></script>
+
+    </body>
+</html>
