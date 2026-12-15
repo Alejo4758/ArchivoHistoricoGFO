@@ -285,8 +285,8 @@ a.p-card:focus-visible { box-shadow: 0 0 0 3px rgba(130, 76, 34, .3); }
 .t-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* El texto largo (personas, lugar) se corta con puntos suspensivos en vez de salirse de la tarjeta */
-.t-reg .p-reg-body { grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.t-reg .p-reg-meta { min-width: 0; }
+.t-reg .p-reg-body, .k-reg .p-reg-body { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.t-reg .p-reg-meta, .k-reg .p-reg-meta { min-width: 0; }
 .t-reg .p-reg-placeholder { display: none; }   /* el botón de reproducir ya indica el tipo */
 
 /* Botón de reproducir sobre la imagen */

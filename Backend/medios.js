@@ -110,11 +110,11 @@ function validarArchivos(archivos, limites) {
 }
 
 // Prefijo del código del registro según el material que contiene (video > audio > fotografía)
-function prefijoCodigo(archivos) {
+function prefijoCodigo(archivos, tipoRegistro) {
     const clases = new Set(archivos.map(a => claseDeArchivo(a.originalname)));
     if (clases.has('video')) return 'VID';
     if (clases.has('audio')) return 'AUD';
-    return 'FOT';
+    return tipoRegistro === 'documento' ? 'DOC' : 'FOT';
 }
 
 // Qué tipo de copia web corresponde (si corresponde) a un archivo, sin mirar su contenido.

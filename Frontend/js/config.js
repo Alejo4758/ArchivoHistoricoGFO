@@ -8,7 +8,7 @@ export const config = (() => {
     detailPage: "detalle.html",
     gestorPage: "subir-archivo.html",
     // Categorías que todavía no tienen datos: se muestran, pero avisan "en construcción"
-    pendingCategories: Object.freeze(["acontecimientos", "documentos"]),
+    pendingCategories: Object.freeze(["acontecimientos"]),
     featuredCount: 3,
     dates: Object.freeze({ min: 1930, max: new Date().getFullYear() }),
     pagination: Object.freeze({ preview: 4 }),

@@ -11,6 +11,7 @@ const { construirIndice, buscar: buscarEnIndice, destacados: destacadosDelIndice
 const directorio = require('./personas');   // directorio de personas (agrupa por nombre)
 const sitios = require('./lugares');         // directorio de lugares (agrupa por lugar representado)
 const voces = require('./testimonios');      // testimonios: registros con audio o video
+const coleccion = require('./coleccion');      // fotografías y documentos escaneados (según tipo_registro)
 const lineaDeTiempo = require('./cronologia');   // registros agrupados por década
 const medios = require('./medios');   // audio y video: formatos, límites y copias para la web
 // sharp se carga recién cuando hace falta, así el servidor arranca aunque todavía no esté instalado
@@ -211,9 +212,45 @@ function procesarMediosEnSegundoPlano(registroId, archivos) {
 
 // Una sola consulta trae cada registro con su mejor imagen para mostrar (JPG/PNG/WEBP antes que TIFF),
 // sus palabras clave y las personas identificadas.
+// ¿Qué es cada registro? 'fotografia' o 'documento' (escaneado). Los audios y videos se reconocen por sus
+// archivos, no por esta columna.
+const TIPOS_REGISTRO = ['fotografia', 'documento'];
+const tipoDeRegistro = (valor) => {
+    const tipo = String(valor ?? '').trim().toLowerCase();
+    return TIPOS_REGISTRO.includes(tipo) ? tipo : null;
+};
+
+// La columna se crea sola la primera vez que arranca el servidor (no hace falta correr SQL a mano).
+// Si la base no lo permite, el sitio sigue funcionando: todos los registros se toman como fotografías.
+const esquema = { tipoRegistro: false };
+
+async function asegurarEsquema() {
+    try {
+        const existe = await pool.query(
+            `SELECT 1 FROM information_schema.columns
+              WHERE table_name = 'registro_documental' AND column_name = 'tipo_registro'`);
+        if (!existe.rows.length) {
+            await pool.query(`
+                ALTER TABLE registro_documental
+                  ADD COLUMN IF NOT EXISTS tipo_registro VARCHAR(20) NOT NULL DEFAULT 'fotografia'
+                  CHECK (tipo_registro IN ('fotografia', 'documento'))`);
+            console.log('Se agregó la columna registro_documental.tipo_registro (todos los registros quedan como fotografía).');
+        }
+        esquema.tipoRegistro = true;
+    } catch (error) {
+        console.error('No se pudo preparar la columna tipo_registro. Se sigue sin distinguir documentos:', error.message);
+    }
+    invalidarIndice();
+}
+
+const sqlIndice = () => SQL_INDICE.replace('/*TIPO*/', esquema.tipoRegistro
+    ? 'rd.tipo_registro AS tipo_registro,'
+    : "'fotografia'::text AS tipo_registro,");
+
 const SQL_INDICE = `
     SELECT rd.id,
            rd.codigo_AHDGFO AS codigo,
+           /*TIPO*/
            rd.titulo,
            rd.descripcion,
            rd.lugar_representado AS lugar,
@@ -252,12 +289,14 @@ function invalidarIndice() {
     cacheIndice.version++;
 }
 
+const esquemaListo = asegurarEsquema();   // antes de armar el índice y de guardar registros
+
 async function obtenerIndice() {
     if (cacheIndice.datos && Date.now() < cacheIndice.vence) return cacheIndice.datos;
     if (cacheIndice.cargando) return cacheIndice.cargando;
 
     const version = cacheIndice.version;
-    cacheIndice.cargando = pool.query(SQL_INDICE)
+    cacheIndice.cargando = esquemaListo.then(() => pool.query(sqlIndice()))
         .then(({ rows }) => {
             const datos = construirIndice(rows);
             if (version === cacheIndice.version) {            // si hubo cambios mientras cargaba, no se guarda
@@ -277,7 +316,7 @@ const aNumeroONull = (valor) => {
     return Number.isFinite(numero) ? numero : null;
 };
 
-// Buscador de la portada: /api/buscar?q=texto&categoria=all|fotografias|personas|lugares&desde=1950&hasta=1990
+// Buscador de la portada: /api/buscar?q=texto&categoria=all|fotografias|documentos|personas|lugares&desde=1950&hasta=1990
 app.get('/api/buscar', async (req, res) => {
     try {
         const indice = await obtenerIndice();
@@ -394,6 +433,27 @@ app.get('/api/testimonios', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
+
+// Fotografías y documentos escaneados:
+//   /api/fotografias | /api/documentos ?q=&decada=1970|sin-fecha&orden=recientes|antiguos|titulo&pagina=1&limite=24
+for (const [ruta, tipo] of [['fotografias', 'fotografia'], ['documentos', 'documento']]) {
+    app.get(`/api/${ruta}`, async (req, res) => {
+        try {
+            const indice = await obtenerIndice();
+            res.json(coleccion.listarColeccion(indice, {
+                tipo,
+                q: String(req.query.q ?? ''),
+                decada: String(req.query.decada ?? ''),
+                orden: String(req.query.orden ?? 'recientes'),
+                pagina: req.query.pagina,
+                limite: req.query.limite
+            }));
+        } catch (error) {
+            console.error(`Error al listar ${ruta}:`, error);
+            res.status(500).json({ error: error.message });
+        }
+    });
+}
 
 // Datos que necesita el gestor de carga: tamaños máximos, formatos aceptados y si hay ffmpeg
 app.get('/api/config-carga', (req, res) => {
@@ -655,6 +715,13 @@ app.put('/api/registros/:id', subida, async (req, res) => {
             WHERE id = $9
         `, [titulo, descripcion, lugar_representado, fecha_aproximada, nombreAportante, contacto, autor_fotografia, informacion_reverso, id]);
 
+        // Fotografía o documento: solo cambia si la edición lo envía (una edición vieja no lo toca)
+        await esquemaListo;
+        const tipoNuevo = esquema.tipoRegistro ? tipoDeRegistro(req.body.tipo_registro) : null;
+        if (tipoNuevo) {
+            await client.query('UPDATE registro_documental SET tipo_registro = $1 WHERE id = $2', [tipoNuevo, id]);
+        }
+
         // C. Procesar archivos digitales (eliminar marcados y agregar nuevos)
         let archivosEliminadosNombres = [];
         const idsEliminarRaw = req.body.archivos_eliminar;
@@ -768,6 +835,7 @@ app.put('/api/registros/:id', subida, async (req, res) => {
         compararCampo('contacto', anterior.contacto, contacto);
         compararCampo('autor_fotografia', anterior.autor_fotografia, autor_fotografia);
         compararCampo('informacion_reverso', anterior.informacion_reverso, informacion_reverso);
+        if (tipoNuevo) compararCampo('tipo_registro', anterior.tipo_registro, tipoNuevo);
 
         // Comparar etiquetas actualizadas
         const etiquetasNuevasRes = await client.query(`
@@ -965,18 +1033,23 @@ app.post('/api/registros', subida, async (req, res) => {
             palabras_clave_nuevas, palabras_clave_ids
         } = req.body;
 
+        await esquemaListo;
+        const tipoRegistro = tipoDeRegistro(req.body.tipo_registro) || 'fotografia';
+
         const insertRegistroTemp = `
             INSERT INTO registro_documental 
-            (codigo_AHDGFO, nombreAportante, contacto, titulo, descripcion, lugar_representado, fecha_aproximada, informacion_reverso, autor_fotografia, id_usuario) 
-            VALUES ('TEMP', $1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id
+            (codigo_AHDGFO, nombreAportante, contacto, titulo, descripcion, lugar_representado, fecha_aproximada, informacion_reverso, autor_fotografia, id_usuario${esquema.tipoRegistro ? ', tipo_registro' : ''}) 
+            VALUES ('TEMP', $1, $2, $3, $4, $5, $6, $7, $8, $9${esquema.tipoRegistro ? ', $10' : ''}) RETURNING id
         `;
-        const resRegistro = await client.query(insertRegistroTemp, [
+        const valoresRegistro = [
             nombreAportante, contacto, titulo, descripcion, lugar, fecha, informacion_reverso, autor_fotografia, id_usuario
-        ]);
+        ];
+        if (esquema.tipoRegistro) valoresRegistro.push(tipoRegistro);
+        const resRegistro = await client.query(insertRegistroTemp, valoresRegistro);
         const registroId = resRegistro.rows[0].id;
 
-        // FOT = fotografía, AUD = audio, VID = video (según el material que se sube)
-        const codigo_AHDGFO = `AHDGFO-${medios.prefijoCodigo(req.files || [])}-` + String(registroId).padStart(6, '0');
+        // FOT = fotografía, DOC = documento escaneado, AUD = audio, VID = video (según el material que se sube)
+        const codigo_AHDGFO = `AHDGFO-${medios.prefijoCodigo(req.files || [], tipoRegistro)}-` + String(registroId).padStart(6, '0');
 
         await client.query(
             'UPDATE registro_documental SET codigo_AHDGFO = $1 WHERE id = $2',

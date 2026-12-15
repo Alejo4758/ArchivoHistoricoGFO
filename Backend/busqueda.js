@@ -4,7 +4,7 @@
 // para mostrar), arma un "índice" y responde las búsquedas sobre él. Son funciones puras:
 // no dependen de la base de datos ni de Express, por eso se pueden probar solas.
 
-const CATEGORIAS = new Set(['all', 'fotografias', 'personas', 'lugares']);
+const CATEGORIAS = new Set(['all', 'fotografias', 'documentos', 'personas', 'lugares']);
 const EXTENSIONES_WEB = /\.(jpe?g|png|webp|gif|avif)$/i;
 // Años de 4 dígitos entre 1500 y 2099 que no formen parte de un número más largo
 const ANIO = /(?<!\d)(1[5-9]\d{2}|20\d{2})(?!\d)/g;
@@ -95,6 +95,8 @@ function construirIndice(filas) {
             fecha: fila.fecha || '',
             imagen: rutaImagenWeb(fila.imagen),
             medio: medioDe(fila.extensiones),
+            // 'fotografia' o 'documento' (escaneado); lo que no se reconoce cuenta como fotografía
+            tipo_registro: fila.tipo_registro === 'documento' ? 'documento' : 'fotografia',
             palabras_clave: palabras,
             personas,
             fecha_inicio: anios ? anios.inicio : null,
@@ -118,7 +120,8 @@ function aResultado(registro, tipo, extra = {}) {
         id: registro.id,
         registro_id: registro.id,
         codigo: registro.codigo,
-        tipo,
+        // un documento escaneado se muestra como "documentos" donde otros registros salen como "fotografías"
+        tipo: tipo === 'fotografias' && registro.tipo_registro === 'documento' ? 'documentos' : tipo,
         titulo: registro.titulo,
         descripcion: registro.descripcion,
         palabras_clave: registro.palabras_clave,
@@ -163,8 +166,11 @@ function buscar(indice, { q = '', categoria = 'all', desde = null, hasta = null,
         if (!enRango(registro)) continue;
         const n = registro._n;
 
-        // Fotografías (todo registro del archivo es una fotografía)
-        if (categoria === 'all' || categoria === 'fotografias') {
+        // Fotografías y documentos escaneados (según el tipo de cada registro); "todo el archivo" incluye ambos
+        const buscaPorTipo = categoria === 'all' ||
+            (categoria === 'fotografias' && registro.tipo_registro === 'fotografia') ||
+            (categoria === 'documentos' && registro.tipo_registro === 'documento');
+        if (buscaPorTipo) {
             let puntaje = 0;
             if (esAnio) {
                 if (registro.fecha_inicio !== null && anio >= registro.fecha_inicio && anio <= registro.fecha_fin) {

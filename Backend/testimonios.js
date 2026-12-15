@@ -96,4 +96,4 @@ function listarTestimonios(indice, { q = '', medio = 'todos', orden = 'recientes
     };
 }
 
-module.exports = { listarTestimonios };
+module.exports = { listarTestimonios, publico, limpiar, textoBuscable, ORDENES };

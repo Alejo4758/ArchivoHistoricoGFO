@@ -146,6 +146,15 @@
                                 </div>
 
                                 <div class="g-field">
+                                    <label class="g-label" for="tipo_registro">Tipo de registro</label>
+                                    <select class="g-select" id="tipo_registro" name="tipo_registro">
+                                        <option value="fotografia">Fotografía</option>
+                                        <option value="documento">Documento escaneado</option>
+                                    </select>
+                                    <p class="g-hint">Define en qué sección del sitio aparece el registro. Para audios y videos no hace falta: van a Testimonios.</p>
+                                </div>
+
+                                <div class="g-field">
                                     <label class="g-label" for="titulo">Título <span class="g-req" aria-hidden="true">*</span></label>
                                     <input class="g-input" type="text" id="titulo" name="titulo" required autocomplete="off">
                                     <p class="g-hint g-hide" id="errorTitulo" style="color:#9b2c1f">Escribí un título para el registro.</p>

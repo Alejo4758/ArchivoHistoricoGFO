@@ -83,7 +83,7 @@ import { config } from "./config.js";
   };
 
   const NOMBRE_CLASE = { imagen: "Imagen", audio: "Audio", video: "Video" };
-  const CODIGO_CLASE = { imagen: "FOT", audio: "AUD", video: "VID" };
+  const CODIGO_CLASE = { imagen: "FOT", documento: "DOC", audio: "AUD", video: "VID" };
 
   function pintarFormatos() {
     const aceptados = Object.keys(ajustes.formatos).map(ext => "." + ext);
@@ -379,15 +379,18 @@ import { config } from "./config.js";
   function pintarResumen() {
     const clases = new Set(archivos.map(a => a.info.clase));
     const orden = ["imagen", "audio", "video"].filter(c => clases.has(c));
-    const nombres = { imagen: "Fotografía", audio: "Audio", video: "Video" };
+    const esDocumento = $("tipo_registro").value === "documento";
+    const nombres = { imagen: esDocumento ? "Documento escaneado" : "Fotografía", audio: "Audio", video: "Video" };
     $("resMaterial").textContent = orden.length ? orden.map(c => nombres[c]).join(" + ") : "Sin archivos";
     $("resCantidad").textContent = String(archivos.length);
     const total = archivos.reduce((suma, a) => suma + a.file.size, 0);
     $("resTamano").textContent = archivos.length ? formatearBytes(total) : "—";
-    const prefijo = clases.has("video") ? CODIGO_CLASE.video : clases.has("audio") ? CODIGO_CLASE.audio : CODIGO_CLASE.imagen;
+    const prefijo = clases.has("video") ? CODIGO_CLASE.video : clases.has("audio") ? CODIGO_CLASE.audio
+      : esDocumento ? CODIGO_CLASE.documento : CODIGO_CLASE.imagen;
     $("resCodigo").textContent = `AHDGFO-${prefijo}-…`;
     $("notaSinArchivos").classList.toggle("g-hide", archivos.length > 0);
   }
+  $("tipo_registro").addEventListener("change", pintarResumen);
 
   // --- elegir y arrastrar ---
 
@@ -541,6 +544,7 @@ import { config } from "./config.js";
     for (const campo of ["titulo", "descripcion", "lugar", "fecha", "nombreAportante", "contacto", "autor_fotografia", "informacion_reverso"]) {
       fd.append(campo, $(campo).value.trim());
     }
+    fd.append("tipo_registro", $("tipo_registro").value);
     fd.append("id_usuario", usuarioId);
 
     // Cada archivo viaja con su tipo y su formato, en el mismo orden
