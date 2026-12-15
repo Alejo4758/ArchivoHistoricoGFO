@@ -16,9 +16,34 @@ const normalizar = (valor) => String(valor ?? '')
     .toLocaleLowerCase('es')
     .trim();
 
-// "ca. 1975" -> { inicio: 1975, fin: 1975 } | "1970-1975" -> { inicio: 1970, fin: 1975 } | "sin fecha" -> null
+// Décadas escritas con palabras: "década del 60", "década de 1970", "años 70", "los 70", "1970s".
+// Con dos dígitos se entiende el siglo XX ("los 70" = 1970-1979); para otro siglo hay que escribir los cuatro.
+const DECADAS = [
+    /d[eé]cada\s+(?:de(?:l)?\s+)?(?:los\s+)?['’]?(\d{4}|\d{2})(?!\d)/i,
+    /(?<![\p{L}\d])(?:a[ñn]os|los)\s+['’]?(\d{4}|\d{2})s?(?!\d)/iu,
+    /(?<!\d)(\d{4})s(?![\p{L}\d])/iu
+];
+
+function decenioEscrito(texto) {
+    for (const patron of DECADAS) {
+        const encontrado = texto.match(patron);
+        if (!encontrado) continue;
+        const cifras = encontrado[1];
+        const anio = cifras.length === 2 ? 1900 + Number(cifras) : Math.floor(Number(cifras) / 10) * 10;
+        if (cifras.length === 2 && Number(cifras) % 10 !== 0) continue;     // "los 75" no es una década
+        if (anio >= 1500 && anio <= 2099) return { inicio: anio, fin: anio + 9 };
+    }
+    return null;
+}
+
+// "ca. 1975" -> { inicio: 1975, fin: 1975 } | "1970-1975" -> { inicio: 1970, fin: 1975 }
+// "década del 60" -> { inicio: 1960, fin: 1969 } | "sin fecha" -> null
 function extraerAnios(texto) {
-    const anios = String(texto ?? '').match(ANIO);
+    const cadena = String(texto ?? '');
+    const decenio = decenioEscrito(cadena);
+    if (decenio) return decenio;
+
+    const anios = cadena.match(ANIO);
     if (!anios) return null;
     const numeros = anios.map(Number);
     return { inicio: Math.min(...numeros), fin: Math.max(...numeros) };

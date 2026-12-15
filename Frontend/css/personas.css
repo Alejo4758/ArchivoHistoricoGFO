@@ -259,3 +259,6 @@ a.p-card:focus-visible { box-shadow: 0 0 0 3px rgba(130, 76, 34, .3); }
   a.p-card:hover, .p-reg:hover { transform: none; }
   .p-skeleton { animation: none; }
 }
+
+/* Lugares: el ícono de mapa ocupa el lugar de las iniciales cuando el registro no tiene foto */
+.p-card-pin [data-icon], .p-card-pin svg { width: 44px; height: 44px; }

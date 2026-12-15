@@ -9,6 +9,8 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const { construirIndice, buscar: buscarEnIndice, destacados: destacadosDelIndice } = require('./busqueda');
 const directorio = require('./personas');   // directorio de personas (agrupa por nombre)
+const sitios = require('./lugares');         // directorio de lugares (agrupa por lugar representado)
+const voces = require('./testimonios');      // testimonios: registros con audio o video
 const lineaDeTiempo = require('./cronologia');   // registros agrupados por década
 const medios = require('./medios');   // audio y video: formatos, límites y copias para la web
 // sharp se carga recién cuando hace falta, así el servidor arranca aunque todavía no esté instalado
@@ -343,6 +345,52 @@ app.get('/api/personas/:clave', async (req, res) => {
         res.json(ficha);
     } catch (error) {
         console.error('Error al obtener la persona:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Directorio de lugares: /api/lugares?q=plaza&orden=nombre|registros&pagina=1&limite=24
+app.get('/api/lugares', async (req, res) => {
+    try {
+        const indice = await obtenerIndice();
+        res.json(sitios.listarLugares(indice, {
+            q: String(req.query.q ?? ''),
+            orden: String(req.query.orden ?? 'nombre'),
+            pagina: req.query.pagina,
+            limite: req.query.limite
+        }));
+    } catch (error) {
+        console.error('Error al listar lugares:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Ficha de un lugar: sus datos y todos los registros asociados
+app.get('/api/lugares/:clave', async (req, res) => {
+    try {
+        const indice = await obtenerIndice();
+        const ficha = sitios.fichaLugar(indice, req.params.clave);
+        if (!ficha) return res.status(404).json({ error: 'No encontramos ese lugar.' });
+        res.json(ficha);
+    } catch (error) {
+        console.error('Error al obtener el lugar:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Testimonios (audios y videos): /api/testimonios?q=&medio=todos|audio|video&orden=recientes|antiguos|titulo&pagina=1&limite=24
+app.get('/api/testimonios', async (req, res) => {
+    try {
+        const indice = await obtenerIndice();
+        res.json(voces.listarTestimonios(indice, {
+            q: String(req.query.q ?? ''),
+            medio: String(req.query.medio ?? 'todos'),
+            orden: String(req.query.orden ?? 'recientes'),
+            pagina: req.query.pagina,
+            limite: req.query.limite
+        }));
+    } catch (error) {
+        console.error('Error al listar testimonios:', error);
         res.status(500).json({ error: error.message });
     }
 });

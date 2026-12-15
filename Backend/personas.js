@@ -215,4 +215,4 @@ function fichaPersona(indice, clave) {
     };
 }
 
-module.exports = { listarPersonas, fichaPersona, agruparPersonas, claveDePersona, limpiar };
+module.exports = { listarPersonas, fichaPersona, agruparPersonas, claveDePersona, limpiar, mejorVariante };
