@@ -1,0 +1,118 @@
+/* ==================================================
+   CRONOLOGÍA — DÉCADAS EN LA LÍNEA DE LA PORTADA
+   (js/linea-tiempo.js agrega la clase .lt a .cronologia-linea cuando hay datos)
+================================================== */
+
+.cronologia-linea.lt {
+  height: auto;
+  margin: var(--ah-space-40) 0 var(--ah-space-24);
+  background: none;
+}
+
+.lt-lista {
+  --lt-punto: 16px;
+  position: relative;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* la línea, de punto a punto */
+.lt-lista::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--lt-punto) / 2);
+  left: calc(50% / var(--lt-cantidad));
+  right: calc(50% / var(--lt-cantidad));
+  height: 1px;
+  background: var(--ah-brown-accent);
+}
+
+.lt-lista > li { flex: 1 1 0; min-width: 0; }
+
+.lt-decada {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ah-space-4);
+  padding: 0 var(--ah-space-4) var(--ah-space-8);
+  color: var(--ah-carbon-warm);
+  text-decoration: none;
+  border-radius: var(--ah-radius-6);
+}
+
+.lt-punto {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--lt-punto);
+  height: var(--lt-punto);
+  margin-bottom: var(--ah-space-8);
+  border: 2px solid var(--ah-brand-brown);
+  border-radius: 50%;
+  background: var(--ah-surface-editorial);
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.lt-anio {
+  font-family: "montserrat", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ah-carbon-warm);
+  transition: color 160ms ease;
+}
+
+.lt-cantidad {
+  font-family: "mulish", sans-serif;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ah-text-secondary);
+}
+
+.lt-decada:hover .lt-punto,
+.lt-decada:focus-visible .lt-punto {
+  background: var(--ah-brand-brown);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px rgb(130 76 34 / 18%);
+}
+.lt-decada:hover .lt-anio,
+.lt-decada:focus-visible .lt-anio { color: var(--ah-brand-brown); }
+.lt-decada:focus-visible {
+  outline: 2px solid var(--ah-brand-brown);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-punto { transition: none; }
+  .lt-decada:hover .lt-punto,
+  .lt-decada:focus-visible .lt-punto { transform: none; }
+}
+
+/* Celular: la línea pasa a vertical para que las décadas no queden apretadas */
+@media (max-width: 767px) {
+  .cronologia-linea.lt { margin: var(--ah-space-8) 0 var(--ah-space-16); text-align: left; }
+
+  .lt-lista { flex-direction: column; }
+  .lt-lista::before {
+    top: calc(var(--lt-punto) / 2);
+    bottom: calc(var(--lt-punto) / 2);
+    left: calc(var(--lt-punto) / 2);
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .lt-decada {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ah-space-16);
+    min-height: 44px;
+    padding: var(--ah-space-8) var(--ah-space-8) var(--ah-space-8) 0;
+  }
+  .lt-punto { margin-bottom: 0; flex: none; }
+  .lt-anio { font-size: 18px; }
+  .lt-cantidad { margin-left: auto; }
+}

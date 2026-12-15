@@ -9,3 +9,4 @@ import "./vista-previa.js";
 import "./notificaciones.js";
 import "./destacados.js";
 import "./sesion.js";
+import "./linea-tiempo.js";

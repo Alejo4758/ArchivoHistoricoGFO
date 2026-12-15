@@ -9,6 +9,7 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const { construirIndice, buscar: buscarEnIndice, destacados: destacadosDelIndice } = require('./busqueda');
 const directorio = require('./personas');   // directorio de personas (agrupa por nombre)
+const lineaDeTiempo = require('./cronologia');   // registros agrupados por década
 const medios = require('./medios');   // audio y video: formatos, límites y copias para la web
 // sharp se carga recién cuando hace falta, así el servidor arranca aunque todavía no esté instalado
 let _sharp = null;
@@ -297,6 +298,21 @@ app.get('/api/destacados', async (req, res) => {
         res.json(destacadosDelIndice(indice, req.query.limite));
     } catch (error) {
         console.error('Error al obtener destacados:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Cronología: /api/cronologia?decada=1970|sin-fecha|todas&pagina=1&limite=24
+app.get('/api/cronologia', async (req, res) => {
+    try {
+        const indice = await obtenerIndice();
+        res.json(lineaDeTiempo.cronologia(indice, {
+            decada: String(req.query.decada ?? ''),
+            pagina: req.query.pagina,
+            limite: req.query.limite
+        }));
+    } catch (error) {
+        console.error('Error al armar la cronología:', error);
         res.status(500).json({ error: error.message });
     }
 });

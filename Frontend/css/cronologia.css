@@ -1,0 +1,83 @@
+/* =========================================
+   CRONOLOGÍA (cronologia.html)
+   Se carga después de personas.css, que aporta la franja del título,
+   las tarjetas de registro, la paginación y los estados.
+========================================= */
+
+/* ---------- Regla de décadas ---------- */
+
+.c-rule {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 6px 2px 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.c-dec {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 104px;
+  padding: 12px 14px 16px;
+  border: 1px solid var(--ah-border-sand);
+  border-radius: var(--ah-radius-12);
+  background: var(--ah-surface-ivory);
+  box-shadow: var(--ah-shadow-card);
+  color: var(--ah-brown-deep);
+  text-align: center;
+  cursor: pointer;
+  scroll-snap-align: center;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.c-dec:hover:not(.is-active) { border-color: var(--ah-brand-brown); transform: translateY(-1px); }
+.c-dec:focus-visible { outline: 3px solid rgba(130, 76, 34, .3); outline-offset: 2px; }
+
+.c-dec-year { display: block; font: 800 20px/1.1 "montserrat", sans-serif; }
+.c-dec-label { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.c-dec-count { display: block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--ah-text-metadata); }
+
+/* Barra con la proporción de registros de la década */
+.c-dec-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 7px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ah-divider-subtle);
+  overflow: hidden;
+}
+.c-dec-bar i { display: block; height: 100%; border-radius: 2px; background: var(--ah-brand-brown); }
+
+.c-dec.is-active {
+  border-color: var(--ah-brand-brown);
+  background: var(--ah-brand-brown);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(91, 62, 31, .28);
+}
+.c-dec.is-active .c-dec-count { color: var(--ah-cream-gold); }
+.c-dec.is-active .c-dec-bar { background: rgba(255, 255, 255, .3); }
+.c-dec.is-active .c-dec-bar i { background: var(--ah-cream-gold); }
+
+/* "Todas" y "Sin fecha" se distinguen de las décadas */
+.c-dec-todas, .c-dec-sin { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.c-dec-sin { border-style: dashed; }
+.c-dec-sin .c-dec-year { font-size: 16px; }
+.c-dec-todas .c-dec-year { font-size: 17px; }
+
+.c-rule-sep { flex: 0 0 1px; margin: 6px 2px; background: var(--ah-border-sand); }
+
+/* ---------- Pantallas chicas ---------- */
+
+@media (max-width: 640px) {
+  .c-dec { min-width: 92px; padding: 10px 10px 15px; }
+  .c-dec-year { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-dec { transition: none; }
+  .c-dec:hover:not(.is-active) { transform: none; }
+}
